@@ -1,0 +1,376 @@
+@model MemberDashboardData
+@{
+    ViewData["Title"] = "My Scholar Reading Room";
+    var overdueCount = Model.ActiveLoans.Count(issue => issue.DueDateUtc.Date < Model.Today);
+}
+
+@functions {
+    string GetSpineColor(string? category, int id)
+    {
+        string[] colors = ["walnut", "navy", "forest", "burgundy", "leather-red", "ochre", "midnight"];
+        var seed = Math.Abs((category?.GetHashCode(StringComparison.OrdinalIgnoreCase) ?? 0) * 31 + id);
+        return colors[seed % colors.Length];
+    }
+}
+
+<!-- Warm Archive Reading Room Welcome Hero -->
+<section class="sw-editorial-hero sw-fade-in-up" aria-labelledby="member-hero-title">
+    <div class="sw-hero-content">
+        <div class="sw-hero-meta">
+            <span class="brass-tag"><i class="bi bi-person-vcard me-1"></i> SCHOLAR CARD #MB-@(Model.Profile?.Id.ToString("D4") ?? "0000")</span>
+            <span class="sw-volume-tag">Personal Reading Desk</span>
+            <span>·</span>
+            <span><i class="bi bi-clock me-1"></i>@Model.Today.ToString("dddd, d MMMM yyyy")</span>
+        </div>
+        <h1 class="sw-hero-title" id="member-hero-title">
+            Welcome back to the stacks,<br />
+            <em>@(Model.Profile?.FullName ?? User.Identity?.Name).</em>
+        </h1>
+        <p class="sw-hero-desc">
+            Your personal scholar workspace. View currently checked-out volumes on your wooden shelf, monitor loan returns, and access digital editions.
+        </p>
+        <div class="sw-hero-actions">
+            <a class="sw-btn sw-btn-brass" asp-controller="Books" asp-action="Index">
+                <i class="bi bi-bookshelf"></i> Explore Catalogue Shelves
+            </a>
+            <a class="sw-btn sw-btn-forest" asp-controller="DigitalLibrary" asp-action="Index">
+                <i class="bi bi-file-earmark-pdf"></i> Digital Reading Room
+            </a>
+            <a class="sw-btn sw-btn-outline" asp-controller="Profile" asp-action="Index">
+                <i class="bi bi-person-vcard"></i> View Library Card
+            </a>
+            <a class="sw-btn sw-btn-outline" asp-controller="MyActivity" asp-action="Index"><i class="bi bi-clock-history"></i> My Activity</a>
+        </div>
+    </div>
+    <div class="sw-hero-artwork" aria-hidden="true">
+        <div class="sw-hero-art-circle"></div>
+        <i class="bi bi-book-half sw-hero-art-icon"></i>
+    </div>
+</section>
+
+<!-- Account Summary KPIs -->
+<section class="sw-grid-kpi" aria-label="Reading Room Summary">
+    <!-- Currently Borrowed Titles -->
+    <article class="sw-kpi-card sw-kpi-primary sw-stagger-1">
+        <div class="sw-kpi-header">
+            <span class="sw-kpi-label">On Your Shelf</span>
+            <div class="sw-kpi-icon sw-icon-brass"><i class="bi bi-bookshelf"></i></div>
+        </div>
+        <div class="sw-kpi-value" data-count-up="@Model.ActiveLoans.Count">@Model.ActiveLoans.Count.ToString("00")</div>
+        <div class="sw-kpi-footer">
+            <span>Volumes currently on your card</span>
+        </div>
+    </article>
+
+    <!-- Due Dates to Watch -->
+    <article class="sw-kpi-card @(overdueCount > 0 ? "border-danger" : "") sw-stagger-2">
+        <div class="sw-kpi-header">
+            <span class="sw-kpi-label">Due Dates Status</span>
+            <div class="sw-kpi-icon @(overdueCount > 0 ? "sw-icon-danger" : "sw-icon-sage")">
+                <i class="bi bi-calendar2-check"></i>
+            </div>
+        </div>
+        <div class="sw-kpi-value @(overdueCount > 0 ? "text-danger" : "")" data-count-up="@overdueCount">@overdueCount.ToString("00")</div>
+        <div class="sw-kpi-footer">
+            @if (overdueCount > 0)
+            {
+                <span class="text-danger fw-semibold"><i class="bi bi-exclamation-circle me-1"></i>Please return to avoid fines</span>
+            }
+            else
+            {
+                <span class="text-success"><i class="bi bi-check-circle me-1"></i>All titles on schedule</span>
+            }
+        </div>
+    </article>
+
+    <!-- Outstanding Fines Balance -->
+    <article class="sw-kpi-card @(Model.OutstandingFines > 0 ? "border-danger" : "") sw-stagger-3">
+        <div class="sw-kpi-header">
+            <span class="sw-kpi-label">Fine Balance</span>
+            <div class="sw-kpi-icon sw-icon-warning"><i class="bi bi-receipt"></i></div>
+        </div>
+        <div class="sw-kpi-value @(Model.OutstandingFines > 0 ? "text-danger" : "")">@Model.OutstandingFines.ToString("C")</div>
+        <div class="sw-kpi-footer">
+            <span>@(Model.OutstandingFines > 0 ? "Payable at circulation desk" : "Account fully cleared")</span>
+        </div>
+    </article>
+
+    <!-- Total Reading History -->
+    <article class="sw-kpi-card sw-stagger-4">
+        <div class="sw-kpi-header">
+            <span class="sw-kpi-label">Archive Journey</span>
+            <div class="sw-kpi-icon sw-icon-forest"><i class="bi bi-journal-check"></i></div>
+        </div>
+        <div class="sw-kpi-value" data-count-up="@Model.History.Count">@Model.History.Count.ToString("00")</div>
+        <div class="sw-kpi-footer">
+            <span>Titles borrowed to date</span>
+        </div>
+    </article>
+</section>
+
+<!-- Continue Reading: Digital Manuscripts & Notes Workspace -->
+@if (Model.ContinueReading != null && Model.ContinueReading.Count > 0)
+{
+    <section class="mb-5 sw-fade-in-up" aria-label="Continue Reading">
+        <div class="sw-section-header">
+            <div>
+                <span class="sw-kicker sw-kicker-forest"><i class="bi bi-file-earmark-pdf"></i> ACTIVE SCHOLAR WORKSPACE</span>
+                <h2 class="sw-h2">Continue Reading</h2>
+            </div>
+            <a class="sw-btn sw-btn-sm sw-btn-outline" asp-controller="DigitalLibrary" asp-action="Index">
+                Browse All Digital Titles <i class="bi bi-arrow-right ms-1"></i>
+            </a>
+        </div>
+
+        <div class="row g-4">
+            @foreach (var item in Model.ContinueReading)
+            {
+                <div class="col-md-6 col-lg-4">
+                    <div class="parchment-card h-100 d-flex flex-column justify-content-between p-4" style="background-color: var(--sw-paper-warm, #fcf9f2); border: 1px solid var(--sw-border);">
+                        <div>
+                            <div class="d-flex align-items-center justify-content-between mb-2">
+                                <span class="brass-tag">@item.Category</span>
+                                <span class="small sw-mono text-muted">Page @item.LastPageRead of @item.TotalPages</span>
+                            </div>
+                            <h3 class="h5 fw-bold mb-1" style="font-family: var(--sw-font-heading);">
+                                <a asp-controller="DigitalLibrary" asp-action="Workspace" asp-route-id="@item.DigitalBookId" class="text-decoration-none" style="color: var(--sw-walnut-deep);">
+                                    @item.Title
+                                </a>
+                            </h3>
+                            <p class="small text-muted mb-3">by @item.Author</p>
+                        </div>
+
+                        <div>
+                            <div class="mb-3">
+                                <div class="d-flex justify-content-between small sw-mono text-muted mb-1">
+                                    <span>Reading Progress</span>
+                                    <span>@item.PercentComplete.ToString("F0")%</span>
+                                </div>
+                                <div class="progress" style="height: 6px; background-color: rgba(99, 69, 46, 0.15);">
+                                    <div class="progress-bar" role="progressbar" style="width: @item.PercentComplete%; background-color: var(--sw-gold-brass);" aria-valuenow="@item.PercentComplete" aria-valuemin="0" aria-valuemax="100"></div>
+                                </div>
+                            </div>
+                            <a asp-controller="DigitalLibrary" asp-action="Workspace" asp-route-id="@item.DigitalBookId" class="sw-btn sw-btn-sm sw-btn-brass w-100 text-center">
+                                <i class="bi bi-book-half me-1"></i> Resume Reading
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </section>
+}
+
+<!-- Personal Wooden Shelf (Active Loans Spine Display) -->
+@if (Model.ActiveLoans.Count > 0)
+{
+    <section class="mb-5 sw-fade-in-up">
+        <div class="sw-section-header">
+            <div>
+                <span class="sw-kicker sw-kicker-forest"><i class="bi bi-bookshelf"></i> PERSONAL STACK</span>
+                <h2 class="sw-h2">Your Borrowed Wooden Shelf</h2>
+            </div>
+            <span class="brass-tag">@Model.ActiveLoans.Count Volumes Preserved</span>
+        </div>
+
+        <div class="wooden-bookshelf-container py-4">
+            <div class="wooden-shelf mb-1">
+                <div class="shelf-books-row">
+                    @foreach (var issue in Model.ActiveLoans)
+                    {
+                        var isLate = issue.DueDateUtc.Date < Model.Today;
+                        var spineColor = GetSpineColor(issue.Book.Category, issue.Book.Id);
+                        <a asp-controller="Books" asp-action="Details" asp-route-id="@issue.Book.Id" 
+                           class="book-spine spine-height-lg spine-width-md" 
+                           data-color="@spineColor"
+                           title="@issue.Book.Title (Due: @issue.DueDateUtc.ToString("dd MMM yyyy"))">
+                            
+                            <div class="spine-top-filigree">
+                                <span class="spine-status-dot @(isLate ? "spine-status-borrowed" : "spine-status-available")"></span>
+                                <div class="spine-gilt-band"></div>
+                                <div class="spine-rib"></div>
+                            </div>
+
+                            <div class="spine-title">@issue.Book.Title</div>
+                            <div class="spine-author">@issue.Book.Author</div>
+
+                            <div class="spine-bottom-filigree">
+                                <div class="spine-rib"></div>
+                                <div class="spine-gilt-band"></div>
+                                <span class="spine-brass-call">DUE @issue.DueDateUtc.ToString("dd/MM")</span>
+                            </div>
+                        </a>
+                    }
+                </div>
+                <div class="shelf-ledge">
+                    <span class="brass-plate">
+                        CARDHOLDER DESK &middot; ACTIVE LENDING SHELF
+                    </span>
+                </div>
+                <div class="shelf-ledge-shadow"></div>
+            </div>
+        </div>
+    </section>
+}
+
+<!-- Active Books On Loan Ledger Section -->
+<section class="sw-table-card mb-5 sw-fade-in-up" aria-labelledby="active-loans-heading">
+    <div class="p-4 border-bottom d-flex align-items-center justify-content-between flex-wrap gap-2">
+        <div>
+            <span class="sw-kicker sw-kicker-forest">Cardholder Register</span>
+            <h3 class="sw-h3 mb-0" id="active-loans-heading">Active Loan Records</h3>
+        </div>
+        <span class="brass-tag">@Model.ActiveLoans.Count Active Loans</span>
+    </div>
+
+    @if (Model.ActiveLoans.Count == 0)
+    {
+        <div class="sw-empty-state">
+            <div class="sw-empty-icon"><i class="bi bi-bookshelf"></i></div>
+            <h4 class="sw-empty-title">Your bookshelf is ready for a new volume</h4>
+            <p class="sw-empty-text">You have no active loans right now. Explore the library catalogue to discover your next scholarly read.</p>
+            <a class="sw-btn sw-btn-brass sw-btn-sm" asp-controller="Books" asp-action="Index">
+                Explore the Catalogue <i class="bi bi-arrow-right ms-1"></i>
+            </a>
+        </div>
+    }
+    else
+    {
+        <div class="sw-table-responsive">
+            <table class="sw-table">
+                <thead>
+                    <tr>
+                        <th>Book Volume &amp; Author</th>
+                        <th>Section</th>
+                        <th>Borrowed On</th>
+                        <th>Due Date</th>
+                        <th>Accrued Fine</th>
+                        <th>Loan Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var issue in Model.ActiveLoans)
+                    {
+                        var isLate = issue.DueDateUtc.Date < Model.Today;
+                        var accrued = FineCalculator.CalculateAccruedFine(issue, Model.Today);
+                        <tr>
+                            <td>
+                                <div class="d-flex align-items-center gap-3">
+                                    <div class="sw-kpi-icon sw-icon-brass" style="width:34px;height:34px;font-size:.9rem">
+                                        <i class="bi bi-book"></i>
+                                    </div>
+                                    <div>
+                                        <div class="fw-bold text-truncate" style="max-width:260px; color: var(--sw-walnut-deep);">@issue.Book.Title</div>
+                                        <div class="sw-mono small text-muted">by @issue.Book.Author</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td><span class="brass-tag">@issue.Book.Category</span></td>
+                            <td class="sw-mono">@issue.IssueDateUtc.ToString("dd MMM yyyy")</td>
+                            <td>
+                                <span class="sw-mono @(isLate ? "text-danger fw-bold" : "")">
+                                    @issue.DueDateUtc.ToString("dd MMM yyyy")@(isLate ? " · Overdue" : "")
+                                </span>
+                            </td>
+                            <td>
+                                <span class="sw-mono @(accrued > 0 ? "text-danger fw-bold" : "text-muted")">
+                                    @accrued.ToString("C")
+                                </span>
+                            </td>
+                            <td>
+                                @if (isLate)
+                                {
+                                    <span class="stamp-box stamp-overdue" style="font-size:0.65rem; padding:0.15rem 0.45rem;">OVERDUE</span>
+                                }
+                                else
+                                {
+                                    <span class="sw-badge sw-badge-success"><span class="sw-badge-dot"></span>On Schedule</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+
+<!-- Borrowing History Ledger Section -->
+<section class="sw-table-card sw-fade-in-up" aria-labelledby="history-heading">
+    <div class="p-4 border-bottom d-flex align-items-center justify-content-between flex-wrap gap-2">
+        <div>
+            <span class="sw-kicker sw-kicker-forest">Reading Ledger</span>
+            <h3 class="sw-h3 mb-0" id="history-heading">Borrowing History Archive</h3>
+        </div>
+        <span class="sw-mono small text-muted">@Model.History.Count total loans recorded</span>
+    </div>
+
+    @if (Model.History.Count == 0)
+    {
+        <div class="sw-empty-state">
+            <div class="sw-empty-icon"><i class="bi bi-journal"></i></div>
+            <h4 class="sw-empty-title">Your bookshelf history awaits</h4>
+            <p class="sw-empty-text">Your reading history will appear here once you check out your first book.</p>
+        </div>
+    }
+    else
+    {
+        <div class="sw-table-responsive">
+            <table class="sw-table">
+                <thead>
+                    <tr>
+                        <th>Book Volume</th>
+                        <th>Issued Date</th>
+                        <th>Returned Date</th>
+                        <th>Fine Assessed</th>
+                        <th>Payment Status</th>
+                        <th>Record Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var issue in Model.History)
+                    {
+                        var balance = Math.Max(0m, issue.FineAmount - issue.FinePaidAmount);
+                        <tr>
+                            <td>
+                                <div class="fw-bold text-truncate" style="max-width:260px; color: var(--sw-walnut-deep);">@issue.Book.Title</div>
+                                <span class="small text-muted">@issue.Book.Author</span>
+                            </td>
+                            <td class="sw-mono">@issue.IssueDateUtc.ToString("dd MMM yyyy")</td>
+                            <td class="sw-mono">@(issue.ReturnDateUtc?.ToString("dd MMM yyyy") ?? "—")</td>
+                            <td class="sw-mono">@issue.FineAmount.ToString("C")</td>
+                            <td>
+                                @if (issue.FineAmount == 0)
+                                {
+                                    <span class="sw-badge sw-badge-neutral">No Fines</span>
+                                }
+                                else if (balance == 0)
+                                {
+                                    <span class="sw-badge sw-badge-success"><span class="sw-badge-dot"></span>Settled</span>
+                                }
+                                else
+                                {
+                                    <span class="sw-badge sw-badge-danger"><span class="sw-badge-dot"></span>Due: @balance.ToString("C")</span>
+                                }
+                            </td>
+                            <td>
+                                @if (issue.Status == IssueStatus.Active)
+                                {
+                                    <span class="sw-badge sw-badge-info"><span class="sw-badge-dot"></span>Borrowed</span>
+                                }
+                                else if (issue.Status == IssueStatus.Returned)
+                                {
+                                    <div class="stamp-box stamp-returned" style="font-size:0.65rem; padding:0.15rem 0.45rem;">RETURNED</div>
+                                }
+                                else
+                                {
+                                    <span class="sw-badge sw-badge-warning"><span class="sw-badge-dot"></span>Lost</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

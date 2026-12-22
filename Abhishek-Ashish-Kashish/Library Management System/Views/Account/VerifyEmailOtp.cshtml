@@ -1,0 +1,94 @@
+@model VerifyEmailOtpViewModel
+@{
+    ViewData["Title"] = "Verify Email Address";
+}
+
+<div class="row justify-content-center my-5 sw-fade-in-up">
+    <div class="col-md-7 col-lg-5">
+        <div class="sw-table-card p-4 p-md-5">
+            <div class="text-center mb-3">
+                <i class="bi bi-shield-check" style="font-size: 3rem; color: #8b4513;"></i>
+            </div>
+            <span class="sw-kicker text-center d-block">Step 2 of 2</span>
+            <h1 class="sw-h2 mb-2 text-center">Verify Your Email</h1>
+            <p class="text-muted small mb-4 text-center">
+                We've sent a 6-digit verification code to <strong>@Model.Email</strong>.
+                Enter the code below to complete your registration.
+            </p>
+
+            @if (TempData["Success"] is string successMsg)
+            {
+                <div class="sw-alert sw-alert-success py-2 small mb-3">
+                    <i class="bi bi-check-circle me-1"></i> @successMsg
+                </div>
+            }
+            @if (TempData["Error"] is string errorMsg)
+            {
+                <div class="sw-alert sw-alert-danger py-2 small mb-3">
+                    <i class="bi bi-exclamation-triangle me-1"></i> @errorMsg
+                </div>
+            }
+
+            <form asp-action="VerifyEmailOtp" method="post">
+                <input type="hidden" asp-for="CorrelationToken" />
+                <input type="hidden" asp-for="Email" />
+                <div asp-validation-summary="ModelOnly" class="sw-alert sw-alert-danger py-2 small mb-3"></div>
+
+                <div class="mb-4 text-center">
+                    <label asp-for="OtpCode" class="sw-form-label mb-2 fw-semibold">6-Digit Verification Code</label>
+                    <input asp-for="OtpCode" class="sw-form-control text-center fs-3 letter-spacing-lg fw-bold"
+                           maxlength="6" autocomplete="one-time-code" placeholder="000000"
+                           style="letter-spacing: 0.5em; max-width: 260px; margin: 0 auto; font-family: monospace;" autofocus required />
+                    <span asp-validation-for="OtpCode" class="text-danger small d-block mt-2"></span>
+                    <div class="sw-mono text-muted mt-2" style="font-size:0.75rem;">
+                        <i class="bi bi-clock me-1"></i> Code valid for 5 minutes
+                    </div>
+                </div>
+
+                <button class="sw-btn sw-btn-primary w-100 py-2 mb-3" type="submit">
+                    Verify &amp; Activate Account <i class="bi bi-arrow-right ms-1"></i>
+                </button>
+            </form>
+
+            <div class="border-top pt-3 text-center">
+                <form asp-action="ResendRegistrationOtp" method="post" id="resendForm">
+                    <input type="hidden" name="token" value="@Model.CorrelationToken" />
+                    <button type="submit" class="btn btn-link text-decoration-none small text-muted p-0" id="btnResend"
+                            @(Model.CooldownSeconds > 0 ? "disabled" : "")>
+                        <i class="bi bi-arrow-clockwise me-1"></i> Didn't receive code? Resend
+                        @if (Model.CooldownSeconds > 0)
+                        {
+                            <span id="cooldownTimer">(@Model.CooldownSeconds s)</span>
+                        }
+                    </button>
+                </form>
+                <div class="mt-3">
+                    <a asp-action="Register" class="text-muted small"><i class="bi bi-arrow-left me-1"></i> Start over with another email</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            let seconds = @Model.CooldownSeconds;
+            const timerEl = document.getElementById('cooldownTimer');
+            const resendBtn = document.getElementById('btnResend');
+
+            if (seconds > 0 && timerEl && resendBtn) {
+                const interval = setInterval(function () {
+                    seconds--;
+                    if (seconds <= 0) {
+                        clearInterval(interval);
+                        timerEl.innerText = '';
+                        resendBtn.removeAttribute('disabled');
+                    } else {
+                        timerEl.innerText = '(' + seconds + ' s)';
+                    }
+                }, 1000);
+            }
+        });
+    </script>
+}

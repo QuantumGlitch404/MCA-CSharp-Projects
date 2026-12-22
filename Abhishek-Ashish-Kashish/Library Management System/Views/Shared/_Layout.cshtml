@@ -1,0 +1,627 @@
+@using Microsoft.AspNetCore.Identity
+@using LibraryManagementSystem.Models
+@inject SignInManager<ApplicationUser> SignInManager
+@inject UserManager<ApplicationUser> UserManager
+@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
+    var isAdmin = User.IsInRole("Admin");
+    var isStaff = User.IsInRole("Staff");
+    var isMember = User.IsInRole("Member");
+    var isSignedIn = SignInManager.IsSignedIn(User);
+    var roleLabel = isAdmin ? "Chief Archivist (Admin)" : isStaff ? "Librarian Operations" : isMember ? "Scholar Cardholder" : "Archive Visitor";
+}
+<!DOCTYPE html>
+<html lang="en" data-theme="auto">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="view-transition" content="same-origin" />
+    <title>@ViewData["Title"] · Shelfwise — Warm Archive & Wooden Shelf Library</title>
+    
+    <!-- Theme Flash Prevention -->
+    <script>
+        (function() {
+            try {
+                var theme = localStorage.getItem('shelfwise-theme') || 'auto';
+                document.documentElement.setAttribute('data-theme', theme);
+            } catch(e) {}
+        })();
+    </script>
+
+    <!-- Warm Archive Typography Fonts: Fraunces, Playfair Display, Inter, Space Grotesk -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..800;1,9..144,400..800&family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400..700&display=swap" rel="stylesheet">
+    
+    <!-- Framework Styles -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    
+    <!-- Shelfwise Design Tokens & Warm Archive Styles -->
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body class="sw-shell">
+
+    <!-- Warm Archive Wooden Shelf Top Navigation -->
+    <header class="sw-navbar">
+        <div class="sw-navbar-inner">
+            <!-- LEFT SECTION: Brand -->
+            <div class="sw-nav-section-left">
+                <a class="sw-brand" asp-controller="Home" asp-action="Index">
+                    <span class="sw-brand-icon"><i class="bi bi-book-half"></i></span>
+                    <span class="sw-brand-text">
+                        <span class="sw-brand-title">Shelfwise<span class="sw-brand-period">.</span></span>
+                        <span class="sw-brand-subtitle d-none d-xxl-block">READ. HIGHLIGHT. THINK. CREATE. SHARE.</span>
+                    </span>
+                </a>
+            </div>
+
+            <!-- CENTER SECTION: Role-Specific Horizontal Navigation Menu (Desktop >= 992px) -->
+            <nav class="sw-nav-menu" aria-label="Primary Archive Navigation">
+                @if (isAdmin)
+                {
+                    <a class="sw-nav-link @(currentController == "Dashboard" ? "active" : "")" asp-controller="Dashboard" asp-action="Index">
+                        <i class="bi bi-grid-1x2"></i> Overview
+                    </a>
+                    <a class="sw-nav-link @(currentController == "AdminBooks" ? "active" : "")" asp-controller="AdminBooks" asp-action="Index">
+                        <i class="bi bi-bookshelf"></i> Catalogue
+                    </a>
+                    <a class="sw-nav-link @(currentController == "DigitalLibrary" ? "active" : "")" asp-controller="DigitalLibrary" asp-action="Index">
+                        <i class="bi bi-file-earmark-pdf"></i> Digital Library
+                    </a>
+
+                    <!-- Circulation (Always visible >= 992px) -->
+                    <div class="dropdown d-inline-block">
+                        <a class="sw-nav-link dropdown-toggle @(currentController == "AdminCirculation" ? "active" : "")" href="#" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="bi bi-arrow-left-right"></i> Circulation
+                        </a>
+                        <ul class="dropdown-menu sw-dropdown-menu">
+                            <li><a class="dropdown-item sw-dropdown-item" asp-controller="AdminCirculation" asp-action="Issue"><i class="bi bi-plus-circle me-2 text-warning"></i>Issue a Book</a></li>
+                            <li><a class="dropdown-item sw-dropdown-item" asp-controller="AdminCirculation" asp-action="Index"><i class="bi bi-arrow-left-right me-2"></i>Circulation Desk</a></li>
+                            <li><a class="dropdown-item sw-dropdown-item" asp-controller="AdminCirculation" asp-action="Overdue"><i class="bi bi-clock-history me-2 text-danger"></i>Overdue Loans</a></li>
+                            <li><a class="dropdown-item sw-dropdown-item" asp-controller="AdminCirculation" asp-action="Payments"><i class="bi bi-cash-stack me-2 text-success"></i>Fine Payments</a></li>
+                        </ul>
+                    </div>
+
+                    <!-- Marketplace (Visible >= 1200px) -->
+                    <div class="dropdown sw-nav-wide">
+                        <a class="sw-nav-link dropdown-toggle @(currentController == "Marketplace" || currentController == "AuthorMarketplace" || currentController == "AdminMarketplace" ? "active" : "")" href="#" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="bi bi-mortarboard"></i> Marketplace
+                        </a>
+                        <ul class="dropdown-menu sw-dropdown-menu">
+                            <li><a class="dropdown-item sw-dropdown-item" asp-controller="Marketplace" asp-action="Index"><i class="bi bi-shop me-2 text-warning"></i>Research Marketplace</a></li>
+                            <li><a class="dropdown-item sw-dropdown-item" asp-controller="AdminMarketplace" asp-action="Index"><i class="bi bi-shield-check me-2 text-danger"></i>Moderation Desk</a></li>
+                            <li><a class="dropdown-item sw-dropdown-item" asp-controller="AuthorMarketplace" asp-action="AuthorDesk"><i class="bi bi-pencil-square me-2 text-info"></i>Author Desk</a></li>
+                            <li><a class="dropdown-item sw-dropdown-item" asp-controller="Marketplace" asp-action="MyPurchases"><i class="bi bi-journal-check me-2 text-success"></i>My Acquired Papers</a></li>
+                        </ul>
+                    </div>
+
+                    <!-- Members (Inline >= 1400px) -->
+                    <a class="sw-nav-link sw-nav-xl @(currentController == "AdminMembers" ? "active" : "")" asp-controller="AdminMembers" asp-action="Index">
+                        <i class="bi bi-people"></i> Members
+                    </a>
+
+                    <!-- Wide desktop inline links (>= 1600px) -->
+                    <a class="sw-nav-link sw-nav-xxl @(currentController == "AdminCategories" ? "active" : "")" asp-controller="AdminCategories" asp-action="Index">
+                        <i class="bi bi-tags"></i> Categories
+                    </a>
+                    <div class="dropdown sw-nav-xxl">
+                        <a class="sw-nav-link dropdown-toggle @(currentController == "AdminUsers" || currentController == "AdminActivity" || currentController == "AdminAudit" ? "active" : "")" href="#" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi bi-shield-lock"></i> Oversight</a>
+                        <ul class="dropdown-menu sw-dropdown-menu">
+                            <li><a class="dropdown-item sw-dropdown-item" asp-controller="AdminUsers" asp-action="Index">User Management</a></li>
+                            <li><a class="dropdown-item sw-dropdown-item" asp-controller="AdminUsers" asp-action="PasswordManagement">Password Management</a></li>
+                            <li><a class="dropdown-item sw-dropdown-item" asp-controller="AdminActivity" asp-action="Index">Global Activity</a></li>
+                            <li><a class="dropdown-item sw-dropdown-item" asp-controller="AdminAudit" asp-action="Index">Backend Audit Logs</a></li>
+                            <li><a class="dropdown-item sw-dropdown-item" asp-controller="AdminAudit" asp-action="Index" asp-route-category="Authorization">Security Events</a></li>
+                        </ul>
+                    </div>
+                    <a class="sw-nav-link sw-nav-xxl @(currentController == "AdminReports" ? "active" : "")" asp-controller="AdminReports" asp-action="Index">
+                        <i class="bi bi-bar-chart-line"></i> Analytics
+                    </a>
+                    <a class="sw-nav-link sw-nav-xxl @(currentController == "AdminSettings" ? "active" : "")" asp-controller="AdminSettings" asp-action="Index">
+                        <i class="bi bi-sliders"></i> Settings
+                    </a>
+
+                    <!-- Admin Desk Dropdown (< 1600px) -->
+                    <div class="dropdown sw-nav-compact-desk">
+                        <a class="sw-nav-link dropdown-toggle @(currentController == "AdminCategories" || currentController == "AdminMembers" || currentController == "AdminUsers" || currentController == "AdminActivity" || currentController == "AdminAudit" || currentController == "AdminReports" || currentController == "AdminSettings" ? "active" : "")" href="#" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="bi bi-gear-wide-connected"></i> Admin Desk
+                        </a>
+                        <ul class="dropdown-menu sw-dropdown-menu">
+                            <li class="sw-nav-subitem-small"><a class="dropdown-item sw-dropdown-item" asp-controller="Marketplace" asp-action="Index"><i class="bi bi-mortarboard me-2 text-warning"></i>Research Marketplace</a></li>
+                            <li class="sw-nav-subitem-medium"><a class="dropdown-item sw-dropdown-item" asp-controller="AdminMembers" asp-action="Index"><i class="bi bi-people me-2 text-info"></i>Members</a></li>
+                            <li><a class="dropdown-item sw-dropdown-item" asp-controller="AdminCategories" asp-action="Index"><i class="bi bi-tags me-2 text-warning"></i>Categories</a></li>
+                            <li><a class="dropdown-item sw-dropdown-item" asp-controller="AdminReports" asp-action="Index"><i class="bi bi-bar-chart-line me-2 text-success"></i>Analytics</a></li>
+                            <li><a class="dropdown-item sw-dropdown-item" asp-controller="AdminSettings" asp-action="Index"><i class="bi bi-sliders me-2 text-secondary"></i>Settings</a></li>
+                            <li><hr class="dropdown-divider sw-dropdown-divider" /></li>
+                            <li class="sw-dropdown-header py-1"><span class="sw-dropdown-header-role">Security &amp; Oversight</span></li>
+                            <li><a class="dropdown-item sw-dropdown-item" asp-controller="AdminUsers" asp-action="Index"><i class="bi bi-person-gear me-2"></i>User Management</a></li>
+                            <li><a class="dropdown-item sw-dropdown-item" asp-controller="AdminUsers" asp-action="PasswordManagement"><i class="bi bi-key me-2"></i>Password Management</a></li>
+                            <li><a class="dropdown-item sw-dropdown-item" asp-controller="AdminActivity" asp-action="Index"><i class="bi bi-clock-history me-2"></i>Global Activity</a></li>
+                            <li><a class="dropdown-item sw-dropdown-item" asp-controller="AdminAudit" asp-action="Index"><i class="bi bi-shield-lock me-2"></i>Backend Audit Logs</a></li>
+                            <li><a class="dropdown-item sw-dropdown-item" asp-controller="AdminAudit" asp-action="Index" asp-route-category="Authorization"><i class="bi bi-exclamation-shield me-2 text-danger"></i>Security Events</a></li>
+                        </ul>
+                    </div>
+                }
+                else if (isStaff)
+                {
+                    <a class="sw-nav-link @(currentController == "Dashboard" ? "active" : "")" asp-controller="Dashboard" asp-action="Index">
+                        <i class="bi bi-inboxes"></i> Operations Desk
+                    </a>
+
+                    <div class="dropdown d-inline-block">
+                        <a class="sw-nav-link dropdown-toggle @(currentController == "AdminCirculation" ? "active" : "")" href="#" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="bi bi-arrow-left-right"></i> Circulation
+                        </a>
+                        <ul class="dropdown-menu sw-dropdown-menu">
+                            <li><a class="dropdown-item sw-dropdown-item" asp-controller="AdminCirculation" asp-action="Issue"><i class="bi bi-plus-circle me-2 text-warning"></i>Quick Issue</a></li>
+                            <li><a class="dropdown-item sw-dropdown-item" asp-controller="AdminCirculation" asp-action="Index"><i class="bi bi-arrow-left-right me-2"></i>Circulation Desk</a></li>
+                            <li><a class="dropdown-item sw-dropdown-item" asp-controller="AdminCirculation" asp-action="Overdue"><i class="bi bi-clock-history me-2 text-danger"></i>Overdue Loans</a></li>
+                            <li><a class="dropdown-item sw-dropdown-item" asp-controller="AdminCirculation" asp-action="Payments"><i class="bi bi-cash-stack me-2 text-success"></i>Payments Ledger</a></li>
+                        </ul>
+                    </div>
+
+                    <a class="sw-nav-link @(currentController == "AdminBooks" ? "active" : "")" asp-controller="AdminBooks" asp-action="Index">
+                        <i class="bi bi-bookshelf"></i> Books
+                    </a>
+                    <a class="sw-nav-link @(currentController == "DigitalLibrary" ? "active" : "")" asp-controller="DigitalLibrary" asp-action="Index">
+                        <i class="bi bi-file-earmark-pdf"></i> Digital Library
+                    </a>
+
+                    <!-- Marketplace (Inline >= 1200px) -->
+                    <div class="dropdown sw-nav-wide">
+                        <a class="sw-nav-link dropdown-toggle @(currentController == "Marketplace" || currentController == "AuthorMarketplace" || currentController == "AdminMarketplace" ? "active" : "")" href="#" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="bi bi-mortarboard"></i> Marketplace
+                        </a>
+                        <ul class="dropdown-menu sw-dropdown-menu">
+                            <li><a class="dropdown-item sw-dropdown-item" asp-controller="Marketplace" asp-action="Index"><i class="bi bi-shop me-2 text-warning"></i>Research Marketplace</a></li>
+                            <li><a class="dropdown-item sw-dropdown-item" asp-controller="AdminMarketplace" asp-action="Index"><i class="bi bi-shield-check me-2 text-danger"></i>Moderation Desk</a></li>
+                            <li><a class="dropdown-item sw-dropdown-item" asp-controller="AuthorMarketplace" asp-action="AuthorDesk"><i class="bi bi-pencil-square me-2 text-info"></i>Author Desk</a></li>
+                            <li><a class="dropdown-item sw-dropdown-item" asp-controller="Marketplace" asp-action="MyPurchases"><i class="bi bi-journal-check me-2 text-success"></i>My Acquired Papers</a></li>
+                        </ul>
+                    </div>
+
+                    <!-- Staff Wide Links (>= 1600px) -->
+                    <a class="sw-nav-link sw-nav-xxl @(currentController == "AdminMembers" ? "active" : "")" asp-controller="AdminMembers" asp-action="Index">
+                        <i class="bi bi-people"></i> Members
+                    </a>
+                    <a class="sw-nav-link sw-nav-xxl @(currentController == "MyActivity" ? "active" : "")" asp-controller="MyActivity" asp-action="Index">
+                        <i class="bi bi-clock-history"></i> My Activity
+                    </a>
+
+                    <!-- Staff Desk Dropdown (< 1600px) -->
+                    <div class="dropdown sw-nav-compact-desk">
+                        <a class="sw-nav-link dropdown-toggle @(currentController == "AdminMembers" || currentController == "MyActivity" ? "active" : "")" href="#" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="bi bi-briefcase"></i> Staff Desk
+                        </a>
+                        <ul class="dropdown-menu sw-dropdown-menu">
+                            <li class="sw-nav-subitem-small"><a class="dropdown-item sw-dropdown-item" asp-controller="Marketplace" asp-action="Index"><i class="bi bi-mortarboard me-2 text-warning"></i>Marketplace</a></li>
+                            <li><a class="dropdown-item sw-dropdown-item" asp-controller="AdminMembers" asp-action="Index"><i class="bi bi-people me-2 text-info"></i>Members Directory</a></li>
+                            <li><a class="dropdown-item sw-dropdown-item" asp-controller="MyActivity" asp-action="Index"><i class="bi bi-clock-history me-2 text-success"></i>My Activity Log</a></li>
+                        </ul>
+                    </div>
+                }
+                else if (isMember)
+                {
+                    <a class="sw-nav-link @(currentController == "Dashboard" ? "active" : "")" asp-controller="Dashboard" asp-action="Index">
+                        <i class="bi bi-bookshelf"></i> Reading Room
+                    </a>
+                    <a class="sw-nav-link @(currentController == "DigitalLibrary" ? "active" : "")" asp-controller="DigitalLibrary" asp-action="Index">
+                        <i class="bi bi-file-earmark-pdf"></i> Digital Library
+                    </a>
+                    <a class="sw-nav-link @(currentController == "Marketplace" && currentAction == "Index" ? "active" : "")" asp-controller="Marketplace" asp-action="Index">
+                        <i class="bi bi-mortarboard"></i> Research Papers
+                    </a>
+
+                    <!-- Member Wide Links (>= 1200px) -->
+                    <a class="sw-nav-link sw-nav-wide @(currentController == "Books" ? "active" : "")" asp-controller="Books" asp-action="Index">
+                        <i class="bi bi-compass"></i> Discover Books
+                    </a>
+
+                    <!-- Member Extra-Wide Links (>= 1600px) -->
+                    <a class="sw-nav-link sw-nav-xxl @(currentController == "AuthorMarketplace" ? "active" : "")" asp-controller="AuthorMarketplace" asp-action="AuthorDesk">
+                        <i class="bi bi-pencil-square"></i> Author Desk
+                    </a>
+                    <a class="sw-nav-link sw-nav-xxl @(currentController == "Profile" ? "active" : "")" asp-controller="Profile" asp-action="Index">
+                        <i class="bi bi-person-vcard"></i> My Card
+                    </a>
+                    <a class="sw-nav-link sw-nav-xxl @(currentController == "MyActivity" ? "active" : "")" asp-controller="MyActivity" asp-action="Index">
+                        <i class="bi bi-clock-history"></i> My Activity
+                    </a>
+
+                    <!-- Scholar Desk Dropdown (< 1600px) -->
+                    <div class="dropdown sw-nav-compact-desk">
+                        <a class="sw-nav-link dropdown-toggle @(currentController == "AuthorMarketplace" || currentController == "Profile" || currentController == "MyActivity" || currentController == "Books" ? "active" : "")" href="#" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="bi bi-mortarboard-fill"></i> Scholar Desk
+                        </a>
+                        <ul class="dropdown-menu sw-dropdown-menu">
+                            <li class="sw-nav-subitem-small"><a class="dropdown-item sw-dropdown-item" asp-controller="Books" asp-action="Index"><i class="bi bi-compass me-2 text-warning"></i>Discover Books</a></li>
+                            <li><a class="dropdown-item sw-dropdown-item" asp-controller="AuthorMarketplace" asp-action="AuthorDesk"><i class="bi bi-pencil-square me-2 text-primary"></i>Author Desk</a></li>
+                            <li><a class="dropdown-item sw-dropdown-item" asp-controller="Profile" asp-action="Index"><i class="bi bi-person-vcard me-2 text-info"></i>My Library Card</a></li>
+                            <li><a class="dropdown-item sw-dropdown-item" asp-controller="MyActivity" asp-action="Index"><i class="bi bi-clock-history me-2 text-success"></i>My Activity</a></li>
+                        </ul>
+                    </div>
+                }
+                else
+                {
+                    <a class="sw-nav-link @(currentController == "Books" ? "active" : "")" asp-controller="Books" asp-action="Index">
+                        <i class="bi bi-bookshelf"></i> Explore Bookshelves
+                    </a>
+                    <a class="sw-nav-link @(currentController == "DigitalLibrary" ? "active" : "")" asp-controller="DigitalLibrary" asp-action="Index">
+                        <i class="bi bi-file-earmark-pdf"></i> Digital Library
+                    </a>
+                    <a class="sw-nav-link @(currentController == "Marketplace" ? "active" : "")" asp-controller="Marketplace" asp-action="Index">
+                        <i class="bi bi-mortarboard"></i> Research Papers
+                    </a>
+                    <a class="sw-nav-link @(currentController == "Home" && currentAction == "Index" ? "active" : "")" asp-controller="Home" asp-action="Index">
+                        <i class="bi bi-building"></i> Archive Tour
+                    </a>
+                }
+            </nav>
+
+            <!-- RIGHT SECTION: Search, Theme, Notifications, User Profile & Mobile Toggle -->
+            <div class="sw-nav-tools">
+                <!-- Global Quick Search (Desktop >= 992px) -->
+                <div class="sw-nav-search">
+                    <form action="/Books" method="get" class="m-0 p-0 position-relative">
+                        <i class="bi bi-search"></i>
+                        <input type="search" name="search" placeholder="Search archive (title, author, ISBN)..." aria-label="Search archive" />
+                    </form>
+                </div>
+
+                <!-- Theme Switcher -->
+                <button type="button" class="sw-tool-btn" data-theme-switcher aria-label="Toggle daylight / night archive">
+                    <i class="bi bi-lamp"></i>
+                </button>
+
+                <!-- Notifications Toggle -->
+                <button type="button" class="sw-tool-btn" id="swNotificationToggle" aria-label="View archive notices">
+                    <i class="bi bi-bell"></i>
+                    <span class="sw-tool-badge">2</span>
+                </button>
+
+                @if (isSignedIn)
+                {
+                    <!-- User Profile Dropdown -->
+                    <div class="dropdown">
+                        <button class="sw-user-dropdown-btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <span class="sw-user-avatar">
+                                <i class="@(isAdmin ? "bi bi-shield-check" : isStaff ? "bi bi-person-badge" : "bi bi-person")"></i>
+                            </span>
+                            <span class="sw-user-name">@User.Identity?.Name</span>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end sw-dropdown-menu">
+                            <li class="sw-dropdown-header">
+                                <div class="sw-dropdown-header-name">@User.Identity?.Name</div>
+                                <div class="sw-dropdown-header-role">@roleLabel</div>
+                            </li>
+                            @if (isAdmin || isStaff)
+                            {
+                                <li><a class="dropdown-item sw-dropdown-item" asp-controller="AdminProfile" asp-action="Index"><i class="bi bi-person me-2"></i>My Profile</a></li>
+                            }
+                            else
+                            {
+                                <li><a class="dropdown-item sw-dropdown-item" asp-controller="Profile" asp-action="Index"><i class="bi bi-person-circle me-2"></i>Reader Profile</a></li>
+                            }
+                            <li><a class="dropdown-item sw-dropdown-item" asp-controller="Account" asp-action="AccountSecurity"><i class="bi bi-shield-lock me-2"></i>Account Security</a></li>
+                            @if (isMember || isStaff)
+                            {
+                                <li><a class="dropdown-item sw-dropdown-item" asp-controller="MyActivity" asp-action="Index"><i class="bi bi-clock-history me-2"></i>My Activity</a></li>
+                            }
+                            @if (isAdmin)
+                            {
+                                <li><a class="dropdown-item sw-dropdown-item" asp-controller="AdminSettings" asp-action="Index"><i class="bi bi-sliders me-2"></i>Library Policies</a></li>
+                            }
+                            <li><hr class="dropdown-divider sw-dropdown-divider" /></li>
+                            <li><a class="dropdown-item sw-dropdown-item" asp-controller="Marketplace" asp-action="MyPurchases"><i class="bi bi-journal-check me-2 text-success"></i>My Acquired Papers</a></li>
+                            <li><a class="dropdown-item sw-dropdown-item" asp-controller="AuthorMarketplace" asp-action="AuthorDesk"><i class="bi bi-pencil-square me-2 text-primary"></i>Author Research Desk</a></li>
+                            @if (isAdmin || isStaff)
+                            {
+                                <li><a class="dropdown-item sw-dropdown-item" asp-controller="AdminMarketplace" asp-action="Index"><i class="bi bi-shield-check me-2 text-danger"></i>Editorial Moderation</a></li>
+                            }
+                            <li><hr class="dropdown-divider sw-dropdown-divider" /></li>
+                            <li>
+                                <form asp-controller="Account" asp-action="Logout" method="post" class="m-0">
+                                    <button class="dropdown-item sw-dropdown-item text-danger" type="submit">
+                                        <i class="bi bi-box-arrow-right me-2"></i>Sign out
+                                    </button>
+                                </form>
+                            </li>
+                        </ul>
+                    </div>
+                }
+                else
+                {
+                    <a class="sw-btn sw-btn-outline sw-btn-sm d-none d-sm-inline-flex" asp-controller="Account" asp-action="Login">Sign in</a>
+                    <a class="sw-btn sw-btn-primary sw-btn-sm d-none d-md-inline-flex" asp-controller="Account" asp-action="Register">Join Archive</a>
+                }
+
+                <!-- Mobile Navigation Hamburger (< 992px) -->
+                <button type="button" class="sw-nav-toggle" id="swNavToggle" aria-label="Open archive navigation drawer" aria-expanded="false" aria-controls="swMobileDrawer">
+                    <i class="bi bi-list"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Mobile Navigation Drawer -->
+    <div class="sw-mobile-overlay" id="swMobileOverlay"></div>
+    <aside class="sw-mobile-drawer" id="swMobileDrawer" aria-label="Mobile Navigation Drawer" aria-hidden="true">
+        <div class="sw-mobile-drawer-header">
+            <a class="sw-brand" asp-controller="Home" asp-action="Index">
+                <span class="sw-brand-icon"><i class="bi bi-book-half"></i></span>
+                <span class="sw-brand-title">Shelfwise<span class="sw-brand-period">.</span></span>
+            </a>
+            <button type="button" class="sw-tool-btn" id="swDrawerClose" aria-label="Close navigation menu">
+                <i class="bi bi-x-lg"></i>
+            </button>
+        </div>
+
+        <div class="sw-mobile-drawer-body">
+            <!-- Search in Drawer -->
+            <div class="sw-mobile-search">
+                <form action="/Books" method="get" class="d-flex gap-2">
+                    <div class="sw-mobile-search-inner flex-grow-1 position-relative">
+                        <i class="bi bi-search sw-mobile-search-icon"></i>
+                        <input type="search" name="search" id="swMobileSearchInput" class="sw-mobile-search-input" placeholder="Search archive (title, author, ISBN)..." aria-label="Search archive" />
+                    </div>
+                    <button type="submit" class="sw-btn sw-btn-brass sw-btn-sm px-3" aria-label="Submit search">
+                        <i class="bi bi-arrow-right"></i>
+                    </button>
+                </form>
+            </div>
+
+            @if (isSignedIn)
+            {
+                <!-- User Profile Summary Card -->
+                <div class="sw-mobile-user-card">
+                    <div class="sw-user-avatar">
+                        <i class="@(isAdmin ? "bi bi-shield-check" : isStaff ? "bi bi-person-badge" : "bi bi-person")"></i>
+                    </div>
+                    <div class="sw-mobile-user-details">
+                        <span class="sw-mobile-user-name">@User.Identity?.Name</span>
+                        <span class="sw-mobile-user-role">@roleLabel</span>
+                    </div>
+                    @if (isAdmin || isStaff)
+                    {
+                        <a asp-controller="AdminProfile" asp-action="Index" class="sw-btn sw-btn-sm sw-btn-outline py-1 px-2" title="Profile">
+                            <i class="bi bi-person"></i>
+                        </a>
+                    }
+                    else
+                    {
+                        <a asp-controller="Profile" asp-action="Index" class="sw-btn sw-btn-sm sw-btn-outline py-1 px-2" title="Profile">
+                            <i class="bi bi-person-circle"></i>
+                        </a>
+                    }
+                </div>
+            }
+
+            <!-- Mobile Notices Access -->
+            <button type="button" class="sw-mobile-drawer-link w-100 border-0 bg-transparent text-start mb-2" id="swMobileNotifToggle">
+                <i class="bi bi-bell text-warning"></i>
+                <span class="flex-grow-1">Archive Notices &amp; Dispatches</span>
+                <span class="sw-tool-badge position-static ms-auto">2</span>
+            </button>
+
+            <nav class="sw-mobile-drawer-links" aria-label="Mobile Navigation Links">
+                @if (isAdmin)
+                {
+                    <span class="sw-kicker sw-kicker-forest">Archive Operations</span>
+                    <a class="sw-mobile-drawer-link @(currentController == "Dashboard" ? "active" : "")" asp-controller="Dashboard" asp-action="Index"><i class="bi bi-grid-1x2"></i> Dashboard Overview</a>
+                    <a class="sw-mobile-drawer-link @(currentController == "AdminBooks" ? "active" : "")" asp-controller="AdminBooks" asp-action="Index"><i class="bi bi-bookshelf"></i> Books Catalogue</a>
+                    <a class="sw-mobile-drawer-link @(currentController == "DigitalLibrary" ? "active" : "")" asp-controller="DigitalLibrary" asp-action="Index"><i class="bi bi-file-earmark-pdf"></i> Digital Library</a>
+                    
+                    <details class="sw-mobile-group" @(currentController == "Marketplace" || currentController == "AuthorMarketplace" || currentController == "AdminMarketplace" ? "open" : "")>
+                        <summary class="sw-mobile-group-summary">
+                            <span><i class="bi bi-mortarboard me-2"></i> Marketplace</span>
+                            <i class="bi bi-chevron-down sw-chevron"></i>
+                        </summary>
+                        <div class="sw-mobile-group-links">
+                            <a class="sw-mobile-drawer-sublink @(currentController == "Marketplace" && currentAction == "Index" ? "active" : "")" asp-controller="Marketplace" asp-action="Index"><i class="bi bi-shop me-2 text-warning"></i> Research Marketplace</a>
+                            <a class="sw-mobile-drawer-sublink @(currentController == "AdminMarketplace" ? "active" : "")" asp-controller="AdminMarketplace" asp-action="Index"><i class="bi bi-shield-check me-2 text-danger"></i> Moderation Desk</a>
+                            <a class="sw-mobile-drawer-sublink @(currentController == "AuthorMarketplace" ? "active" : "")" asp-controller="AuthorMarketplace" asp-action="AuthorDesk"><i class="bi bi-pencil-square me-2 text-info"></i> Author Desk</a>
+                            <a class="sw-mobile-drawer-sublink @(currentController == "Marketplace" && currentAction == "MyPurchases" ? "active" : "")" asp-controller="Marketplace" asp-action="MyPurchases"><i class="bi bi-journal-check me-2 text-success"></i> My Acquired Papers</a>
+                        </div>
+                    </details>
+
+                    <details class="sw-mobile-group" @(currentController == "AdminCirculation" ? "open" : "")>
+                        <summary class="sw-mobile-group-summary">
+                            <span><i class="bi bi-arrow-left-right me-2"></i> Circulation</span>
+                            <i class="bi bi-chevron-down sw-chevron"></i>
+                        </summary>
+                        <div class="sw-mobile-group-links">
+                            <a class="sw-mobile-drawer-sublink @(currentAction == "Issue" ? "active" : "")" asp-controller="AdminCirculation" asp-action="Issue"><i class="bi bi-plus-circle me-2 text-warning"></i> Issue a Book</a>
+                            <a class="sw-mobile-drawer-sublink @(currentController == "AdminCirculation" && currentAction == "Index" ? "active" : "")" asp-controller="AdminCirculation" asp-action="Index"><i class="bi bi-arrow-left-right me-2"></i> Circulation Desk</a>
+                            <a class="sw-mobile-drawer-sublink @(currentAction == "Overdue" ? "active" : "")" asp-controller="AdminCirculation" asp-action="Overdue"><i class="bi bi-clock-history me-2 text-danger"></i> Overdue Loans</a>
+                            <a class="sw-mobile-drawer-sublink @(currentAction == "Payments" ? "active" : "")" asp-controller="AdminCirculation" asp-action="Payments"><i class="bi bi-cash-stack me-2 text-success"></i> Fine Payments</a>
+                        </div>
+                    </details>
+
+                    <span class="sw-kicker sw-kicker-forest mt-3">Administration &amp; Oversight</span>
+                    <a class="sw-mobile-drawer-link @(currentController == "AdminCategories" ? "active" : "")" asp-controller="AdminCategories" asp-action="Index"><i class="bi bi-tags"></i> Categories</a>
+                    <a class="sw-mobile-drawer-link @(currentController == "AdminMembers" ? "active" : "")" asp-controller="AdminMembers" asp-action="Index"><i class="bi bi-people"></i> Member Accounts</a>
+                    
+                    <details class="sw-mobile-group" @(currentController == "AdminUsers" || currentController == "AdminActivity" || currentController == "AdminAudit" ? "open" : "")>
+                        <summary class="sw-mobile-group-summary">
+                            <span><i class="bi bi-shield-lock me-2"></i> Security &amp; Oversight</span>
+                            <i class="bi bi-chevron-down sw-chevron"></i>
+                        </summary>
+                        <div class="sw-mobile-group-links">
+                            <a class="sw-mobile-drawer-sublink @(currentController == "AdminUsers" && currentAction == "Index" ? "active" : "")" asp-controller="AdminUsers" asp-action="Index"><i class="bi bi-person-gear me-2"></i> User Management</a>
+                            <a class="sw-mobile-drawer-sublink @(currentController == "AdminUsers" && currentAction == "PasswordManagement" ? "active" : "")" asp-controller="AdminUsers" asp-action="PasswordManagement"><i class="bi bi-key me-2"></i> Password Management</a>
+                            <a class="sw-mobile-drawer-sublink @(currentController == "AdminActivity" ? "active" : "")" asp-controller="AdminActivity" asp-action="Index"><i class="bi bi-clock-history me-2"></i> Global Activity</a>
+                            <a class="sw-mobile-drawer-sublink @(currentController == "AdminAudit" && string.IsNullOrEmpty(Context.Request.Query["category"]) ? "active" : "")" asp-controller="AdminAudit" asp-action="Index"><i class="bi bi-shield-check me-2"></i> Backend Audit Logs</a>
+                            <a class="sw-mobile-drawer-sublink @(currentController == "AdminAudit" && Context.Request.Query["category"] == "Authorization" ? "active" : "")" asp-controller="AdminAudit" asp-action="Index" asp-route-category="Authorization"><i class="bi bi-exclamation-shield me-2 text-danger"></i> Security Events</a>
+                        </div>
+                    </details>
+
+                    <a class="sw-mobile-drawer-link @(currentController == "AdminReports" ? "active" : "")" asp-controller="AdminReports" asp-action="Index"><i class="bi bi-bar-chart-line"></i> Analytics &amp; Reports</a>
+                    <a class="sw-mobile-drawer-link @(currentController == "AdminSettings" ? "active" : "")" asp-controller="AdminSettings" asp-action="Index"><i class="bi bi-sliders"></i> Library Settings</a>
+                }
+                else if (isStaff)
+                {
+                    <span class="sw-kicker sw-kicker-forest">Staff Operations Desk</span>
+                    <a class="sw-mobile-drawer-link @(currentController == "Dashboard" ? "active" : "")" asp-controller="Dashboard" asp-action="Index"><i class="bi bi-inboxes"></i> Operations Desk</a>
+                    
+                    <details class="sw-mobile-group" @(currentController == "AdminCirculation" ? "open" : "")>
+                        <summary class="sw-mobile-group-summary">
+                            <span><i class="bi bi-arrow-left-right me-2"></i> Circulation Desk</span>
+                            <i class="bi bi-chevron-down sw-chevron"></i>
+                        </summary>
+                        <div class="sw-mobile-group-links">
+                            <a class="sw-mobile-drawer-sublink @(currentAction == "Issue" ? "active" : "")" asp-controller="AdminCirculation" asp-action="Issue"><i class="bi bi-plus-circle me-2 text-warning"></i> Quick Issue</a>
+                            <a class="sw-mobile-drawer-sublink @(currentController == "AdminCirculation" && currentAction == "Index" ? "active" : "")" asp-controller="AdminCirculation" asp-action="Index"><i class="bi bi-arrow-left-right me-2"></i> Circulation Register</a>
+                            <a class="sw-mobile-drawer-sublink @(currentAction == "Overdue" ? "active" : "")" asp-controller="AdminCirculation" asp-action="Overdue"><i class="bi bi-clock-history me-2 text-danger"></i> Overdue Loans</a>
+                            <a class="sw-mobile-drawer-sublink @(currentAction == "Payments" ? "active" : "")" asp-controller="AdminCirculation" asp-action="Payments"><i class="bi bi-cash-stack me-2 text-success"></i> Payments Ledger</a>
+                        </div>
+                    </details>
+
+                    <a class="sw-mobile-drawer-link @(currentController == "AdminBooks" ? "active" : "")" asp-controller="AdminBooks" asp-action="Index"><i class="bi bi-bookshelf"></i> Books Catalogue</a>
+                    <a class="sw-mobile-drawer-link @(currentController == "DigitalLibrary" ? "active" : "")" asp-controller="DigitalLibrary" asp-action="Index"><i class="bi bi-file-earmark-pdf"></i> Digital Library</a>
+
+                    <details class="sw-mobile-group" @(currentController == "Marketplace" || currentController == "AuthorMarketplace" || currentController == "AdminMarketplace" ? "open" : "")>
+                        <summary class="sw-mobile-group-summary">
+                            <span><i class="bi bi-mortarboard me-2"></i> Marketplace</span>
+                            <i class="bi bi-chevron-down sw-chevron"></i>
+                        </summary>
+                        <div class="sw-mobile-group-links">
+                            <a class="sw-mobile-drawer-sublink @(currentController == "Marketplace" && currentAction == "Index" ? "active" : "")" asp-controller="Marketplace" asp-action="Index"><i class="bi bi-shop me-2 text-warning"></i> Research Marketplace</a>
+                            <a class="sw-mobile-drawer-sublink @(currentController == "AdminMarketplace" ? "active" : "")" asp-controller="AdminMarketplace" asp-action="Index"><i class="bi bi-shield-check me-2 text-danger"></i> Moderation Desk</a>
+                            <a class="sw-mobile-drawer-sublink @(currentController == "AuthorMarketplace" ? "active" : "")" asp-controller="AuthorMarketplace" asp-action="AuthorDesk"><i class="bi bi-pencil-square me-2 text-info"></i> Author Desk</a>
+                            <a class="sw-mobile-drawer-sublink @(currentController == "Marketplace" && currentAction == "MyPurchases" ? "active" : "")" asp-controller="Marketplace" asp-action="MyPurchases"><i class="bi bi-journal-check me-2 text-success"></i> My Acquired Papers</a>
+                        </div>
+                    </details>
+
+                    <a class="sw-mobile-drawer-link @(currentController == "AdminMembers" ? "active" : "")" asp-controller="AdminMembers" asp-action="Index"><i class="bi bi-people"></i> Member Lookup</a>
+                    <a class="sw-mobile-drawer-link @(currentController == "MyActivity" ? "active" : "")" asp-controller="MyActivity" asp-action="Index"><i class="bi bi-clock-history"></i> My Activity</a>
+                }
+                else if (isMember)
+                {
+                    <span class="sw-kicker sw-kicker-forest">Scholar Workspace</span>
+                    <a class="sw-mobile-drawer-link @(currentController == "Dashboard" ? "active" : "")" asp-controller="Dashboard" asp-action="Index"><i class="bi bi-bookshelf"></i> Reading Room</a>
+                    <a class="sw-mobile-drawer-link @(currentController == "DigitalLibrary" ? "active" : "")" asp-controller="DigitalLibrary" asp-action="Index"><i class="bi bi-file-earmark-pdf"></i> Digital Library</a>
+                    <a class="sw-mobile-drawer-link @(currentController == "Marketplace" && currentAction == "Index" ? "active" : "")" asp-controller="Marketplace" asp-action="Index"><i class="bi bi-mortarboard"></i> Research Papers</a>
+                    <a class="sw-mobile-drawer-link @(currentController == "AuthorMarketplace" ? "active" : "")" asp-controller="AuthorMarketplace" asp-action="AuthorDesk"><i class="bi bi-pencil-square"></i> Author Desk</a>
+                    <a class="sw-mobile-drawer-link @(currentController == "Marketplace" && currentAction == "MyPurchases" ? "active" : "")" asp-controller="Marketplace" asp-action="MyPurchases"><i class="bi bi-journal-check"></i> My Acquired Papers</a>
+                    <a class="sw-mobile-drawer-link @(currentController == "Books" ? "active" : "")" asp-controller="Books" asp-action="Index"><i class="bi bi-compass"></i> Discover Bookshelf</a>
+                    <a class="sw-mobile-drawer-link @(currentController == "Profile" ? "active" : "")" asp-controller="Profile" asp-action="Index"><i class="bi bi-person-vcard"></i> My Library Card</a>
+                    <a class="sw-mobile-drawer-link @(currentController == "MyActivity" ? "active" : "")" asp-controller="MyActivity" asp-action="Index"><i class="bi bi-clock-history"></i> My Activity</a>
+                }
+                else
+                {
+                    <span class="sw-kicker sw-kicker-forest">Archive Exploration</span>
+                    <a class="sw-mobile-drawer-link @(currentController == "Books" ? "active" : "")" asp-controller="Books" asp-action="Index"><i class="bi bi-bookshelf"></i> Explore Bookshelves</a>
+                    <a class="sw-mobile-drawer-link @(currentController == "DigitalLibrary" ? "active" : "")" asp-controller="DigitalLibrary" asp-action="Index"><i class="bi bi-file-earmark-pdf"></i> Digital Library</a>
+                    <a class="sw-mobile-drawer-link @(currentController == "Marketplace" ? "active" : "")" asp-controller="Marketplace" asp-action="Index"><i class="bi bi-mortarboard"></i> Research Papers</a>
+                    <a class="sw-mobile-drawer-link @(currentController == "Home" && currentAction == "Index" ? "active" : "")" asp-controller="Home" asp-action="Index"><i class="bi bi-building"></i> Archive Tour</a>
+                }
+            </nav>
+        </div>
+
+        <!-- Drawer Footer -->
+        <div class="sw-mobile-drawer-footer">
+            <div class="d-flex align-items-center justify-content-between mb-2">
+                <span class="small text-muted sw-mono">Archive Atmosphere</span>
+                <button type="button" class="sw-tool-btn" data-theme-switcher aria-label="Toggle daylight / night archive">
+                    <i class="bi bi-lamp"></i>
+                </button>
+            </div>
+            @if (isSignedIn)
+            {
+                <form asp-controller="Account" asp-action="Logout" method="post" class="m-0 w-100">
+                    <button class="sw-btn sw-btn-outline w-100 text-danger border-danger border-opacity-50 justify-content-center" type="submit">
+                        <i class="bi bi-box-arrow-right me-2"></i>Sign out of Archive
+                    </button>
+                </form>
+            }
+            else
+            {
+                <div class="d-flex gap-2">
+                    <a class="sw-btn sw-btn-outline flex-fill justify-content-center" asp-controller="Account" asp-action="Login">Sign In</a>
+                    <a class="sw-btn sw-btn-primary flex-fill justify-content-center" asp-controller="Account" asp-action="Register">Join Archive</a>
+                </div>
+            }
+        </div>
+    </aside>
+
+    <!-- Notifications Drawer -->
+    <aside class="sw-notification-drawer" id="swNotificationDrawer" aria-label="Archive Notices Drawer">
+        <div class="sw-mobile-drawer-header p-3 border-bottom d-flex align-items-center justify-content-between">
+            <div>
+                <span class="sw-kicker mb-0">Archival Notice</span>
+                <h5 class="sw-h5 mb-0">Archive Dispatch</h5>
+            </div>
+            <button type="button" class="sw-tool-btn" id="swNotificationClose" aria-label="Close notices">
+                <i class="bi bi-x-lg"></i>
+            </button>
+        </div>
+        <div class="p-3 d-flex flex-column gap-3 overflow-y-auto">
+            <div class="p-3 parchment-card">
+                <div class="d-flex align-items-center justify-content-between mb-1">
+                    <span class="brass-tag">System Regulation</span>
+                    <span class="sw-mono small text-muted">Active</span>
+                </div>
+                <div class="fw-bold small mb-1">14-Day Standard Loan Period</div>
+                <p class="text-muted small mb-0">Borrowing limits and daily overdue fees remain active under current library regulations.</p>
+            </div>
+            <div class="p-3 parchment-card">
+                <div class="d-flex align-items-center justify-content-between mb-1">
+                    <span class="sw-badge sw-badge-success">Curated Shelves</span>
+                    <span class="sw-mono small text-muted">New Additions</span>
+                </div>
+                <div class="fw-bold small mb-1">Computer Science & Research Manuscript Arrivals</div>
+                <p class="text-muted small mb-0">Fresh arrivals in software architecture, cloud platforms, and peer-reviewed research papers are ready on the shelves.</p>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content Root Container -->
+    <main class="sw-main-content sw-fade-in-up">
+        @if (TempData["Success"] is string success)
+        {
+            <div class="sw-alert sw-alert-success alert-dismissible fade show d-flex align-items-center gap-2" role="alert">
+                <i class="bi bi-check-circle-fill fs-5"></i>
+                <div class="flex-grow-1">@success</div>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+        @if (TempData["Error"] is string error)
+        {
+            <div class="sw-alert sw-alert-danger alert-dismissible fade show d-flex align-items-center gap-2" role="alert">
+                <i class="bi bi-exclamation-triangle-fill fs-5"></i>
+                <div class="flex-grow-1">@error</div>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+        @RenderBody()
+    </main>
+
+    <!-- Warm Archive Wooden Footer -->
+    <footer class="sw-footer">
+        <div class="sw-footer-inner">
+            <div class="d-flex flex-column gap-1">
+                <div class="sw-footer-brand">
+                    <span style="color: var(--sw-gold-brass);"><i class="bi bi-book-half"></i></span>
+                    <span>Shelfwise — Digital Library & Research Archive</span>
+                </div>
+                <div class="sw-footer-tagline">READ. HIGHLIGHT. THINK. CREATE. SHARE.</div>
+            </div>
+            <div class="d-flex flex-column align-items-md-end gap-1">
+                <div class="sw-footer-meta">EST. ARCHIVE · UNIVERSITY PROJECT PRESENTATION · C# 14 / .NET 10 &amp; SQL SERVER 2022</div>
+                <div class="small" style="color: var(--sw-gold-muted);">Crafted with Warm Archive / Wooden Shelf Architecture</div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts: Bootstrap & Shelfwise Modules -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/theme.js" asp-append-version="true"></script>
+    <script src="~/js/navigation.js" asp-append-version="true"></script>
+    <script src="~/js/animations.js" asp-append-version="true"></script>
+    <script src="~/js/interactions.js" asp-append-version="true"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

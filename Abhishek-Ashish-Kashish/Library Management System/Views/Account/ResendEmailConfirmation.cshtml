@@ -1,0 +1,33 @@
+@model ResendEmailConfirmationViewModel
+@{
+    ViewData["Title"] = "Resend Verification Email";
+}
+
+<div class="row justify-content-center my-5 sw-fade-in-up">
+    <div class="col-md-7 col-lg-5">
+        <div class="sw-table-card p-4 p-md-5">
+            <span class="sw-kicker">Email Verification</span>
+            <h1 class="sw-h2 mb-2">Resend Activation Link</h1>
+            <p class="text-muted small mb-4">
+                Enter your cardholder email address and we'll send a fresh activation link.
+            </p>
+
+            <form asp-action="ResendEmailConfirmation" method="post">
+                <div asp-validation-summary="ModelOnly" class="sw-alert sw-alert-danger py-2 small mb-3"></div>
+
+                <div class="mb-4">
+                    <label asp-for="Email" class="sw-form-label">Email Address</label>
+                    <input asp-for="Email" class="sw-form-control" autocomplete="email" placeholder="you@example.com" />
+                    <span asp-validation-for="Email" class="text-danger small"></span>
+                </div>
+
+                <div class="d-flex flex-column gap-2">
+                    <button class="sw-btn sw-btn-primary w-100 py-2" type="submit">
+                        <i class="bi bi-envelope-arrow-up me-1"></i> Send Verification Link
+                    </button>
+                    <a asp-action="Login" class="sw-btn sw-btn-outline w-100">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

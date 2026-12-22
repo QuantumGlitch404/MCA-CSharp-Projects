@@ -1,0 +1,36 @@
+@model EnableTwoFactorViewModel
+@{
+    ViewData["Title"] = "Enable Two-Factor Authentication";
+}
+
+<div class="row justify-content-center my-5 sw-fade-in-up">
+    <div class="col-md-7 col-lg-5">
+        <div class="sw-table-card p-4 p-md-5">
+            <div class="text-center mb-3">
+                <i class="bi bi-shield-plus text-primary" style="font-size: 3rem;"></i>
+            </div>
+            <span class="sw-kicker text-center d-block">Enhanced Security</span>
+            <h1 class="sw-h2 mb-2 text-center">Enable 2FA Protection</h1>
+            <p class="text-muted small mb-4 text-center">
+                Confirm your account password to activate Two-Factor Authentication. Once enabled, you will receive a 6-digit verification code each time you sign in.
+            </p>
+
+            <form asp-action="EnableTwoFactor" method="post">
+                <div asp-validation-summary="ModelOnly" class="sw-alert sw-alert-danger py-2 small mb-3"></div>
+
+                <div class="mb-4">
+                    <label asp-for="CurrentPassword" class="sw-form-label">Account Password</label>
+                    <input asp-for="CurrentPassword" class="sw-form-control" type="password" placeholder="Enter your current password" autofocus required />
+                    <span asp-validation-for="CurrentPassword" class="text-danger small"></span>
+                </div>
+
+                <div class="d-flex flex-column gap-2">
+                    <button class="sw-btn sw-btn-primary w-100 py-2" type="submit">
+                        <i class="bi bi-shield-check me-1"></i> Confirm &amp; Generate Recovery Codes
+                    </button>
+                    <a asp-action="AccountSecurity" class="sw-btn sw-btn-outline w-100">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

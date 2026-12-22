@@ -1,0 +1,63 @@
+@model ExternalLoginConfirmationViewModel
+@{
+    ViewData["Title"] = "Complete Registration";
+}
+
+<div class="row justify-content-center my-4 sw-fade-in-up">
+    <div class="col-md-7 col-lg-5">
+        <div class="sw-table-card p-4 p-md-5">
+            <span class="sw-kicker">Almost Ready</span>
+            <h1 class="sw-h2 mb-2">Complete Your Profile</h1>
+            <p class="text-muted small mb-4">
+                You've successfully authenticated with <strong>@Model.LoginProvider</strong>. Confirm your reader details below to activate your Shelfwise library card.
+            </p>
+
+            <form asp-action="ExternalLoginConfirmation" method="post">
+                <input asp-for="ReturnUrl" type="hidden" />
+                <input asp-for="LoginProvider" type="hidden" />
+                <div asp-validation-summary="ModelOnly" class="sw-alert sw-alert-danger py-2 small mb-3"></div>
+
+                <div class="mb-3">
+                    <label asp-for="Email" class="sw-form-label">Email Address</label>
+                    <input asp-for="Email" class="sw-form-control bg-light" readonly />
+                    <span class="sw-mono text-muted" style="font-size:0.7rem;">Verified by @Model.LoginProvider</span>
+                    <span asp-validation-for="Email" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="FullName" class="sw-form-label">Full Name <span class="text-danger">*</span></label>
+                    <input asp-for="FullName" class="sw-form-control" placeholder="e.g. Eleanor Vance" />
+                    <span asp-validation-for="FullName" class="text-danger small"></span>
+                </div>
+
+                <div class="row g-2 mb-3">
+                    <div class="col-sm-6">
+                        <label asp-for="PhoneNumber" class="sw-form-label">Phone <span class="text-muted">(Optional)</span></label>
+                        <input asp-for="PhoneNumber" class="sw-form-control" placeholder="+91 ..." />
+                        <span asp-validation-for="PhoneNumber" class="text-danger small"></span>
+                    </div>
+                    <div class="col-sm-6">
+                        <label asp-for="Address" class="sw-form-label">Address <span class="text-muted">(Optional)</span></label>
+                        <input asp-for="Address" class="sw-form-control" placeholder="City, State" />
+                        <span asp-validation-for="Address" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <div class="form-check mb-4">
+                    <input asp-for="TermsAccepted" class="form-check-input" />
+                    <label asp-for="TermsAccepted" class="form-check-label text-muted small">
+                        I agree to the Library Circulation Guidelines and Reader Privacy Policy.
+                    </label>
+                    <span asp-validation-for="TermsAccepted" class="text-danger d-block small"></span>
+                </div>
+
+                <div class="d-flex flex-column gap-2">
+                    <button class="sw-btn sw-btn-primary w-100 py-2" type="submit">
+                        <i class="bi bi-person-check me-1"></i> Activate Library Card
+                    </button>
+                    <a asp-action="Login" class="sw-btn sw-btn-outline w-100">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

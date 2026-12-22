@@ -1,0 +1,153 @@
+@model AdminUserDetailsViewModel
+@{
+    ViewData["Title"] = "Account details";
+    var account = Model.Account;
+}
+<section class="sw-page-header">
+    <span class="sw-kicker">@account.Role account</span>
+    <h1 class="sw-h2">@account.DisplayName</h1>
+    <p class="text-muted">@account.Email</p>
+</section>
+
+@if (TempData["Success"] is string successMsg)
+{
+    <div class="sw-alert sw-alert-success py-2 small mb-4">
+        <i class="bi bi-check-circle me-1"></i> @successMsg
+    </div>
+}
+@if (TempData["Error"] is string errorMsg)
+{
+    <div class="sw-alert sw-alert-danger py-2 small mb-4">
+        <i class="bi bi-exclamation-triangle me-1"></i> @errorMsg
+    </div>
+}
+
+<section class="parchment-card p-3 p-lg-4 mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div>
+            <div class="d-flex align-items-center gap-2 mb-2">
+                <span class="sw-badge @(account.IsActive ? "sw-badge-success" : "sw-badge-danger")">@(account.IsActive ? "Active" : "Inactive")</span>
+                @if (account.EmailConfirmed)
+                {
+                    <span class="badge bg-success-subtle text-success border border-success-subtle">Verified Email</span>
+                }
+                else
+                {
+                    <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">Unverified</span>
+                }
+                @if (account.TwoFactorEnabled)
+                {
+                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle">2FA Active</span>
+                }
+            </div>
+            <p class="small text-muted mb-0">Password status: @(account.LastResetStatus ?? "No reset activity recorded")</p>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <form asp-action="SendPasswordReset" method="post">
+                <input type="hidden" name="id" value="@account.Id" />
+                <button class="sw-btn sw-btn-primary" type="submit"><i class="bi bi-envelope me-1"></i>Send reset link</button>
+            </form>
+            @if (Model.ActiveSessions.Count > 0)
+            {
+                <form asp-action="RevokeAllSessions" method="post" onsubmit="return confirm('Terminate all active sessions for this user?');">
+                    <input type="hidden" name="id" value="@account.Id" />
+                    <button class="sw-btn sw-btn-outline text-danger border-danger-subtle" type="submit">
+                        <i class="bi bi-x-octagon me-1"></i>Revoke All Sessions
+                    </button>
+                </form>
+            }
+            <form asp-action="SetStatus" method="post">
+                <input type="hidden" name="id" value="@account.Id" />
+                <input type="hidden" name="active" value="@(!account.IsActive)" />
+                <button class="sw-btn sw-btn-secondary" type="submit">@(account.IsActive ? "Deactivate" : "Reactivate")</button>
+            </form>
+            <a class="sw-btn sw-btn-secondary" asp-action="Index">Back to users</a>
+        </div>
+    </div>
+</section>
+
+<!-- Active Sessions Table -->
+<section class="parchment-card p-3 p-lg-4 mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="sw-h4 mb-0">Active Login Sessions (@Model.ActiveSessions.Count)</h2>
+    </div>
+    <div class="table-responsive">
+        <table class="table sw-table align-middle">
+            <thead>
+                <tr>
+                    <th>Device &amp; Browser</th>
+                    <th>IP Address</th>
+                    <th>Created</th>
+                    <th>Last Active</th>
+                    <th class="text-end">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var s in Model.ActiveSessions)
+                {
+                    <tr>
+                        <td>
+                            <strong>@s.DeviceInfo</strong><br />
+                            <span class="sw-mono text-muted" style="font-size:0.7rem">@s.Id</span>
+                        </td>
+                        <td><span class="sw-mono small">@s.IpAddress</span></td>
+                        <td class="small text-muted">@s.CreatedAtUtc.ToString("yyyy-MM-dd HH:mm")</td>
+                        <td class="small text-muted">@s.LastSeenAtUtc.ToString("yyyy-MM-dd HH:mm")</td>
+                        <td class="text-end">
+                            <form asp-action="RevokeSession" method="post" class="d-inline" onsubmit="return confirm('Revoke this session?');">
+                                <input type="hidden" name="id" value="@account.Id" />
+                                <input type="hidden" name="sessionId" value="@s.Id" />
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Revoke</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+                @if (Model.ActiveSessions.Count == 0)
+                {
+                    <tr><td colspan="5" class="text-muted text-center py-3">No active sessions for this account.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<!-- Security History Table -->
+<section class="parchment-card p-3 p-lg-4">
+    <h2 class="sw-h4">Security &amp; Password History</h2>
+    <div class="table-responsive">
+        <table class="table sw-table align-middle">
+            <thead>
+                <tr>
+                    <th>When (UTC)</th>
+                    <th>Event</th>
+                    <th>Result</th>
+                    <th>Details</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.PasswordHistory)
+                {
+                    <tr>
+                        <td>@item.LocalTimestamp.ToString("yyyy-MM-dd HH:mm")</td>
+                        <td><span class="fw-semibold">@item.EventType</span></td>
+                        <td>
+                            @if (item.Outcome == "Success")
+                            {
+                                <span class="badge bg-success-subtle text-success border border-success-subtle">Success</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary-subtle text-secondary border">@item.Outcome</span>
+                            }
+                        </td>
+                        <td class="small text-muted">@item.Description</td>
+                    </tr>
+                }
+                @if (Model.PasswordHistory.Count == 0)
+                {
+                    <tr><td colspan="4" class="text-muted text-center py-3">No security activity recorded.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>

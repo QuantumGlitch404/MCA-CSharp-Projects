@@ -1,0 +1,180 @@
+/* ==========================================================================
+   SHELFWISE — WARM ARCHIVE & WOODEN SHELF DESIGN SYSTEM
+   Design Tokens & Variable Architecture
+   Primary Palette: Deep Walnut, Parchment, Brass Gold, Forest Green
+   Tagline: READ. HIGHLIGHT. THINK. CREATE. SHARE.
+   ========================================================================== */
+
+:root {
+    /* 1. Core Warm Archive Palette Tokens */
+    --sw-walnut-deep: #2b1d14;      /* Deep Walnut primary */
+    --sw-wood-dark: #3b281c;        /* Dark Wood shelf surface */
+    --sw-wood-antique: #63452e;     /* Antique Brown wood trim */
+    --sw-wood-light: #845d3e;       /* Light wood grain highlight */
+    
+    --sw-paper-cream: #fff8e9;      /* Cream Paper primary button text & card surface */
+    --sw-parchment: #f3e9d2;        /* Parchment page background */
+    --sw-parchment-light: #fff8e9;  /* Cream Paper card surface */
+    --sw-parchment-dark: #e8d9ba;   /* Aged parchment tint */
+    --sw-bg-parchment: #f3e9d2;     /* Parchment background alias */
+    --sw-bg-parchment-subtle: #f9f4e8; /* Parchment subtle shade */
+    --sw-paper-parchment: #f3e9d2;  /* Parchment paper alias */
+    --sw-sand: #e8d9ba;             /* Sand tone */
+    
+    --sw-brass-gold: #c8963e;       /* Brass Gold primary metallic */
+    --sw-gold-brass: #c8963e;       /* Brass Gold alias */
+    --sw-gold-muted: #dfbd78;       /* Muted Gold border & ribs */
+    --sw-gold-bright: #eecf8e;      /* Polished brass highlight */
+    --sw-gold-deep: #9d7126;        /* Antique brass shade */
+
+    --sw-forest-green: #1f3d36;     /* Forest Green accent & stamp */
+    --sw-forest-green-dark: #152b26;/* Dark Forest Green for hover/borders */
+    --sw-forest-light: #2e564d;     /* Forest light shade */
+    --sw-forest-subtle: #e5ece9;    /* Forest green tint */
+
+    --sw-burgundy: #8b2525;         /* Archival Burgundy / Crimson Red */
+    --sw-burgundy-dark: #6e1b1b;    /* Dark Burgundy for hover states */
+    --sw-terracotta: #8b2518;       /* Archival terracotta alias */
+    --sw-terracotta-dark: #6e1b1b;  /* Dark terracotta */
+    --sw-terracotta-light: #d39e9e; /* Light terracotta */
+
+    --sw-ink-black: #251c16;        /* Archival Ink Black text */
+    --sw-text-muted: #806d58;       /* Muted archival notation */
+    --sw-text-subtle: #9c8a74;      /* Subtle annotation */
+    --sw-border: #d7c5a4;           /* Antique Paper / Joinery Border */
+    --sw-border-warm: #d7c5a4;      /* Warm border alias */
+    --sw-border-strong: #63452e;    /* Antique Brown Border */
+
+    --sw-nav-bg: #2b1d14;           /* Warm Archive navigation background */
+    --sw-nav-text: #fff8e9;         /* Navigation text */
+    --sw-nav-text-muted: #dfbd78;   /* Navigation muted gold text */
+
+    /* Leather Spine Color Palette (For Realistic Varied Book Spines) */
+    --sw-spine-forest: #1f3d36;
+    --sw-spine-burgundy: #5c1d1d;
+    --sw-spine-leather: #4a2f1c;
+    --sw-spine-navy: #16233b;
+    --sw-spine-walnut: #2b1d14;
+    --sw-spine-amber: #754c19;
+    --sw-spine-plum: #3d1e3d;
+    --sw-spine-teal: #183e42;
+
+    /* 2. Typography Stacks */
+    --sw-font-heading: 'Fraunces', 'Playfair Display', Georgia, serif;
+    --sw-font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --sw-font-display: 'Fraunces', 'Playfair Display', Georgia, serif;
+    --sw-font-numbers: 'Space Grotesk', -apple-system, BlinkMacSystemFont, monospace;
+    --sw-font-mono: 'Space Grotesk', SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+    /* Type Scale */
+    --sw-text-2xs: 0.6875rem; /* 11px */
+    --sw-text-xs:  0.75rem;   /* 12px */
+    --sw-text-sm:  0.875rem;  /* 14px */
+    --sw-text-base: 1rem;     /* 16px */
+    --sw-text-md:  1.125rem;  /* 18px */
+    --sw-text-lg:  1.25rem;   /* 20px */
+    --sw-text-xl:  1.5rem;    /* 24px */
+    --sw-text-2xl: 1.875rem;  /* 30px */
+    --sw-text-3xl: 2.25rem;   /* 36px */
+    --sw-text-4xl: 2.75rem;   /* 44px */
+    --sw-text-5xl: 3.5rem;    /* 56px */
+
+    /* Spacing Scale */
+    --sw-space-1: 0.25rem;   /* 4px */
+    --sw-space-2: 0.5rem;    /* 8px */
+    --sw-space-3: 0.75rem;   /* 12px */
+    --sw-space-4: 1rem;      /* 16px */
+    --sw-space-5: 1.25rem;   /* 20px */
+    --sw-space-6: 1.5rem;    /* 24px */
+    --sw-space-8: 2rem;      /* 32px */
+    --sw-space-10: 2.5rem;   /* 40px */
+    --sw-space-12: 3rem;     /* 48px */
+    --sw-space-16: 4rem;     /* 64px */
+
+    /* Border Radii */
+    --sw-radius-xs: 2px;
+    --sw-radius-sm: 4px;
+    --sw-radius-md: 8px;
+    --sw-radius-lg: 12px;
+    --sw-radius-xl: 16px;
+    --sw-radius-pill: 9999px;
+
+    /* Realistic Textures & Wood Gradients */
+    --sw-wood-gradient-navbar: linear-gradient(180deg, #332217 0%, #2b1d14 45%, #241810 100%);
+    --sw-wood-gradient-shelf: linear-gradient(180deg, #442e20 0%, #352317 40%, #2b1d14 85%, #20150e 100%);
+    --sw-wood-shelf-beam: linear-gradient(180deg, #63452e 0%, #4a3220 50%, #3b281c 100%);
+    --sw-brass-gradient: linear-gradient(135deg, #dfbd78 0%, #c8963e 50%, #9d7126 100%);
+    --sw-brass-plaque-bg: linear-gradient(180deg, #2b1d14 0%, #1f140e 100%);
+    --sw-parchment-gradient: linear-gradient(180deg, #fffbf2 0%, #fff8e9 60%, #f3e9d2 100%);
+    --sw-leather-emboss: inset 1px 0 2px rgba(255,255,255,0.2), inset -2px 0 5px rgba(0,0,0,0.4);
+
+    /* Shadows & Warm Depth */
+    --sw-shadow-shelf: 0 15px 25px -8px rgba(20, 12, 7, 0.55), 0 6px 12px -3px rgba(20, 12, 7, 0.35);
+    --sw-shadow-book-spine: -3px 0 8px rgba(0, 0, 0, 0.4), 2px 0 4px rgba(255, 255, 255, 0.1) inset;
+    --sw-shadow-book-hover: 0 16px 32px rgba(20, 12, 7, 0.6), -4px 0 12px rgba(0, 0, 0, 0.5);
+    --sw-shadow-card: 0 4px 14px rgba(43, 29, 20, 0.08), 0 1px 3px rgba(43, 29, 20, 0.04);
+    --sw-shadow-md: 0 6px 18px rgba(43, 29, 20, 0.14), 0 2px 6px rgba(43, 29, 20, 0.08);
+    --sw-shadow-brass: 0 3px 8px rgba(200, 150, 62, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+    --sw-shadow-parchment: 0 4px 16px rgba(99, 69, 46, 0.1), 0 1px 4px rgba(99, 69, 46, 0.06);
+    --sw-shadow-inset-parchment: inset 0 2px 6px rgba(99, 69, 46, 0.06);
+    --sw-wood-pattern: linear-gradient(180deg, #332217 0%, #2b1d14 100%);
+
+    /* Transitions & Motion */
+    --sw-transition-fast: 120ms cubic-bezier(0.4, 0, 0.2, 1);
+    --sw-transition-smooth: 240ms cubic-bezier(0.16, 1, 0.3, 1);
+    --sw-transition-shelf: 320ms cubic-bezier(0.16, 1, 0.3, 1);
+
+    /* Z-Index Hierarchy */
+    --sw-z-base: 1;
+    --sw-z-elevated: 10;
+    --sw-z-sticky: 100;
+    --sw-z-dropdown: 500;
+    --sw-z-drawer: 900;
+    --sw-z-modal: 1000;
+    --sw-z-toast: 1100;
+
+    /* 3. Semantic Theme Variables (Warm Archive Light Mode Default) */
+    --sw-bg: #f3e9d2;                  /* Warm parchment background */
+    --sw-bg-alt: #fff8e9;              /* Cream paper */
+    --sw-surface: #fff8e9;             /* Cream library card surface */
+    --sw-surface-alt: #f3e9d2;         /* Parchment */
+    --sw-surface-elevated: #ffffff;    /* Elevated paper */
+    --sw-surface-dark: #2b1d14;        /* Deep Walnut */
+
+    --sw-text: #251c16;                /* Archival Ink Black */
+    --sw-text-muted: #806d58;          /* Antique Muted Text */
+    --sw-text-subtle: #9c8a74;         /* Subtle Muted */
+    --sw-text-inverse: #f3e9d2;        /* Parchment text on walnut */
+    --sw-text-on-accent: #ffffff;      /* White text */
+
+    --sw-border: #d7c5a4;              /* Antique Parchment Border */
+    --sw-border-strong: #63452e;       /* Dark Walnut Border */
+    --sw-border-subtle: #e5dfd2;       /* Light border */
+
+    --sw-primary: #2b1d14;             /* Deep Walnut */
+    --sw-primary-hover: #3b281c;       /* Dark Wood */
+    --sw-accent: #c8963e;              /* Brass Gold */
+    --sw-accent-hover: #dfbd78;        /* Muted Gold */
+    --sw-accent-subtle: rgba(200, 150, 62, 0.12);
+
+    --sw-status-success: #1f3d36;      /* Forest Green */
+    --sw-status-success-bg: rgba(31, 61, 54, 0.12);
+    --sw-status-success-border: rgba(31, 61, 54, 0.35);
+
+    --sw-status-warning: #c8963e;      /* Brass Amber */
+    --sw-status-warning-bg: rgba(200, 150, 62, 0.12);
+    --sw-status-warning-border: rgba(200, 150, 62, 0.35);
+
+    --sw-status-danger: #8b2518;       /* Archival Carmine Red */
+    --sw-status-danger-bg: rgba(139, 37, 24, 0.12);
+    --sw-status-danger-border: rgba(139, 37, 24, 0.35);
+
+    --sw-status-info: #2c4a52;         /* Deep Antique Slate */
+    --sw-status-info-bg: rgba(44, 74, 82, 0.12);
+    --sw-status-info-border: rgba(44, 74, 82, 0.35);
+
+    --sw-input-bg: #fff8e9;            /* Cream paper inputs */
+    --sw-input-border: #d7c5a4;
+    --sw-input-focus-border: #c8963e;  /* Brass focus ring */
+    --sw-input-focus-ring: rgba(200, 150, 62, 0.25);
+}

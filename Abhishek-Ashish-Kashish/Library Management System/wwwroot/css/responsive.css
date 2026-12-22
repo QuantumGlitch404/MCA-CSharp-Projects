@@ -1,0 +1,375 @@
+/* ==========================================================================
+   SHELFWISE — WARM ARCHIVE & WOODEN SHELF
+   Responsive: Multi-Viewport Refinements & Accessibility System
+   Breakpoints:
+     1. Large Desktop: >= 1200px
+     2. Desktop: 992px - 1199px
+     3. Tablet: 768px - 991px
+     4. Mobile: 576px - 767px
+     5. Small Mobile: < 576px (down to 360px)
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   0. Global Responsive Base & Accessibility Focus States
+   -------------------------------------------------------------------------- */
+img, svg, video, canvas {
+    max-width: 100%;
+    height: auto;
+}
+
+.table-responsive,
+.sw-table-responsive {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    border-radius: var(--sw-radius-md, 8px);
+}
+
+/* Accessible visible focus ring for keyboard navigation */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+summary:focus-visible,
+[tabindex]:focus-visible {
+    outline: 2px solid var(--sw-gold-brass, #c8963e) !important;
+    outline-offset: 2px !important;
+    box-shadow: 0 0 0 4px rgba(200, 150, 62, 0.25) !important;
+}
+
+/* --------------------------------------------------------------------------
+   1. Large Desktop (>= 1200px)
+   -------------------------------------------------------------------------- */
+@media (min-width: 1200px) {
+    .sw-main-content {
+        padding-left: clamp(1.5rem, 3vw, 2.75rem);
+        padding-right: clamp(1.5rem, 3vw, 2.75rem);
+    }
+    
+    .sw-books-grid {
+        grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+        gap: var(--sw-space-6, 1.5rem);
+    }
+}
+
+@media (min-width: 1440px) {
+    .sw-books-grid {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+}
+
+/* --------------------------------------------------------------------------
+   2. Standard Desktop (992px - 1199px)
+   -------------------------------------------------------------------------- */
+@media (min-width: 992px) and (max-width: 1199.98px) {
+    .sw-books-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: var(--sw-space-5, 1.25rem);
+    }
+
+    .sw-grid-asymmetric {
+        grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+        gap: var(--sw-space-6, 1.5rem);
+    }
+
+    .sw-grid-3-col {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: var(--sw-space-4, 1rem);
+    }
+
+    .sw-grid-4-col {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--sw-space-4, 1rem);
+    }
+
+    .sw-editorial-hero {
+        padding: 2.25rem 2rem;
+    }
+}
+
+/* --------------------------------------------------------------------------
+   3. Tablet (768px - 991px)
+   -------------------------------------------------------------------------- */
+@media (min-width: 768px) and (max-width: 991.98px) {
+    :root {
+        --sw-nav-height: 66px;
+    }
+
+    .sw-books-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: var(--sw-space-4, 1rem);
+    }
+
+    .sw-editorial-hero {
+        padding: 2rem 1.5rem;
+    }
+
+    .sw-grid-asymmetric {
+        grid-template-columns: 1fr;
+        gap: var(--sw-space-6, 1.5rem);
+    }
+
+    .sw-grid-3-col,
+    .sw-grid-4-col {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--sw-space-4, 1rem);
+    }
+
+    .sw-table {
+        min-width: 620px;
+    }
+
+    .shelf-books-row {
+        gap: 8px;
+        padding: 0 1rem;
+    }
+
+    .sw-page-header {
+        align-items: flex-start;
+        gap: var(--sw-space-3, 0.75rem);
+    }
+
+    .sw-page-actions {
+        width: 100%;
+        justify-content: flex-start;
+    }
+}
+
+/* --------------------------------------------------------------------------
+   4. Mobile (576px - 767px)
+   -------------------------------------------------------------------------- */
+@media (max-width: 767.98px) {
+    :root {
+        --sw-nav-height: 62px;
+    }
+
+    body {
+        font-size: 15px;
+    }
+
+    .sw-main-content {
+        padding-top: var(--sw-space-4, 1rem);
+        padding-bottom: var(--sw-space-8, 2rem);
+        padding-left: clamp(0.85rem, 3vw, 1.25rem);
+        padding-right: clamp(0.85rem, 3vw, 1.25rem);
+        min-width: 0;
+    }
+
+    /* Accessible Touch-Friendly Interactive Targets (>= 44x44px) */
+    .sw-btn {
+        min-height: 44px;
+        display: inline-flex;
+        align-items: center;
+    }
+
+    .sw-btn-sm {
+        min-height: 38px;
+    }
+
+    .sw-tool-btn,
+    .sw-nav-toggle {
+        width: 42px;
+        height: 42px;
+    }
+
+    .sw-filter-chip {
+        min-height: 40px;
+    }
+
+    /* Full-width editorial cards & heroes */
+    .sw-editorial-hero {
+        padding: 1.5rem 1.25rem;
+        border-radius: var(--sw-radius-md, 8px);
+    }
+
+    .sw-hero-title {
+        font-size: clamp(1.65rem, 4.5vw, 2rem);
+        line-height: 1.15;
+    }
+
+    .sw-hero-desc {
+        font-size: 0.925rem;
+    }
+
+    .sw-hero-artwork {
+        display: none !important;
+    }
+
+    /* Grids stack on mobile */
+    .sw-grid-asymmetric,
+    .sw-grid-3-col,
+    .sw-grid-4-col {
+        grid-template-columns: 1fr;
+        gap: var(--sw-space-4, 1rem);
+    }
+
+    .sw-grid-kpi {
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: var(--sw-space-4, 1rem);
+    }
+
+    .sw-books-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--sw-space-3, 0.75rem);
+    }
+
+    /* Table scrolling without breaking page width */
+    .sw-table {
+        min-width: 580px;
+    }
+
+    /* Stack CTA & Hero Action Buttons on Mobile Viewports */
+    .sw-hero-actions,
+    .sw-cta-actions {
+        flex-direction: column;
+        width: 100%;
+        gap: 0.65rem;
+    }
+
+    .sw-hero-actions .sw-btn,
+    .sw-cta-actions .sw-btn {
+        width: 100%;
+        justify-content: center;
+        padding: 0.75rem 1.25rem;
+        white-space: normal;
+        text-align: center;
+        min-height: 48px;
+    }
+
+    .sw-page-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--sw-space-3, 0.75rem);
+    }
+
+    .sw-page-actions {
+        width: 100%;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.5rem;
+    }
+
+    .sw-page-actions .sw-btn {
+        width: 100%;
+        justify-content: center;
+    }
+
+    /* Forms: Stack Form Controls and Touch Friendly Inputs */
+    .sw-form-control,
+    .sw-input,
+    .form-control,
+    .form-select {
+        font-size: 16px !important; /* Prevents auto-zoom on iOS Safari */
+        min-height: 44px;
+    }
+
+    /* Mobile Bookshelf Enhancements */
+    .wooden-bookshelf-container {
+        padding: 1.5rem 0.5rem 1rem;
+        margin-left: -0.25rem;
+        margin-right: -0.25rem;
+        border-radius: var(--sw-radius-sm, 4px);
+    }
+
+    .shelf-books-row {
+        gap: 6px;
+        padding: 0 0.5rem;
+        min-height: 220px;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .book-spine {
+        padding: 10px 4px;
+    }
+
+    .spine-title {
+        font-size: 0.72rem;
+        max-height: 110px;
+    }
+
+    .spine-author {
+        font-size: 0.56rem;
+        max-height: 45px;
+    }
+
+    /* Footer layout on mobile */
+    .sw-footer-inner {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--sw-space-4, 1rem);
+    }
+}
+
+/* --------------------------------------------------------------------------
+   5. Small Mobile (< 576px, down to 360px)
+   -------------------------------------------------------------------------- */
+@media (max-width: 575.98px) {
+    :root {
+        --sw-nav-height: 60px;
+    }
+
+    .sw-main-content {
+        padding-left: 0.75rem;
+        padding-right: 0.75rem;
+        padding-top: 0.75rem;
+    }
+
+    .sw-navbar-inner {
+        padding: 0 0.75rem;
+        gap: 0.4rem;
+    }
+
+    .sw-brand-title {
+        font-size: 1.15rem;
+    }
+
+    .sw-brand-icon {
+        width: 32px;
+        height: 32px;
+        font-size: 1rem;
+    }
+
+    .sw-tool-btn,
+    .sw-nav-toggle {
+        width: 38px;
+        height: 38px;
+        font-size: 0.95rem;
+    }
+
+    .sw-books-grid {
+        grid-template-columns: 1fr;
+        gap: var(--sw-space-4, 1rem);
+    }
+
+    .sw-grid-kpi {
+        grid-template-columns: 1fr;
+        gap: var(--sw-space-3, 0.75rem);
+    }
+
+    .sw-kpi-card {
+        padding: 1rem;
+    }
+
+    .sw-editorial-hero {
+        padding: 1.25rem 0.85rem;
+    }
+
+    .sw-hero-title {
+        font-size: 1.55rem;
+    }
+
+    .sw-cta-card {
+        padding: 1.5rem 0.85rem;
+    }
+
+    .modal-dialog {
+        margin: 0.5rem;
+        max-width: calc(100% - 1rem);
+    }
+
+    .sw-table {
+        min-width: 500px;
+    }
+}
