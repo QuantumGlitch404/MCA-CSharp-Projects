@@ -1,0 +1,321 @@
+<%@ Master Language="C#" AutoEventWireup="true" CodeBehind="Site.Master.cs" Inherits="InventoryManagementSystem.Site" %>
+
+<!DOCTYPE html>
+<html lang="en">
+<head runat="server">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title><%: Page.Title %> - Inventory &amp; Stock Management System</title>
+
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+    <!-- Custom Application CSS -->
+    <link href="~/Content/style.css" rel="stylesheet" />
+
+    <asp:ContentPlaceHolder ID="HeadContent" runat="server">
+    </asp:ContentPlaceHolder>
+</head>
+<body>
+    <form id="form1" runat="server">
+        <asp:ScriptManager ID="ScriptManager1" runat="server" EnablePageMethods="true"></asp:ScriptManager>
+
+        <div id="wrapper">
+            <!-- Sidebar Navigation -->
+            <nav id="sidebar">
+                <div class="sidebar-brand">
+                    <i class="bi bi-boxes brand-icon"></i>
+                    <div>
+                        <div class="brand-text">INVENTORY PRO</div>
+                        <span class="brand-subtext">Stock &amp; Inventory Management</span>
+                    </div>
+                </div>
+
+                <ul class="sidebar-menu">
+                    <!-- 1. Dashboard -->
+                    <li class="menu-header">Overview</li>
+                    <li id="menuDashboard" runat="server">
+                        <a href='<%= ResolveUrl("~/Dashboard.aspx") %>'>
+                            <i class="bi bi-speedometer2"></i>
+                            <span>1. Dashboard</span>
+                        </a>
+                    </li>
+
+                    <!-- Core Inventory -->
+                    <li class="menu-header">Inventory Operations</li>
+                    <!-- 2. Products -->
+                    <li id="menuProducts" runat="server">
+                        <a href='<%= ResolveUrl("~/Products/ViewProducts.aspx") %>'>
+                            <i class="bi bi-box-seam"></i>
+                            <span>2. Products</span>
+                        </a>
+                    </li>
+                    <!-- 3. Suppliers -->
+                    <li id="menuSuppliers" runat="server">
+                        <a href='<%= ResolveUrl("~/Suppliers/ViewSuppliers.aspx") %>'>
+                            <i class="bi bi-truck"></i>
+                            <span>3. Suppliers</span>
+                        </a>
+                    </li>
+                    <!-- 4. Purchases -->
+                    <li id="menuPurchases" runat="server">
+                        <a href='<%= ResolveUrl("~/Purchases/AddPurchase.aspx") %>'>
+                            <i class="bi bi-cart-plus"></i>
+                            <span>4. Purchases</span>
+                        </a>
+                    </li>
+                    <!-- 5. Sales -->
+                    <li id="menuSales" runat="server">
+                        <a href='<%= ResolveUrl("~/Sales/AddSale.aspx") %>'>
+                            <i class="bi bi-bag-check"></i>
+                            <span>5. Sales</span>
+                        </a>
+                    </li>
+                    <!-- 6. Stock Management -->
+                    <li id="menuStockManagement" runat="server">
+                        <a href='<%= ResolveUrl("~/Stock/StockManagement.aspx") %>'>
+                            <i class="bi bi-boxes"></i>
+                            <span>6. Stock Management</span>
+                        </a>
+                    </li>
+                    <!-- 7. Low Stock Alerts -->
+                    <li id="menuLowStock" runat="server">
+                        <a href='<%= ResolveUrl("~/Reports/LowStock.aspx") %>'>
+                            <i class="bi bi-exclamation-triangle-fill text-warning"></i>
+                            <span>7. Low Stock Alerts</span>
+                            <asp:Label ID="lblSidebarLowStockBadge" runat="server" CssClass="badge bg-danger rounded-pill ms-auto" Visible="false"></asp:Label>
+                        </a>
+                    </li>
+
+                    <!-- AI & Payments -->
+                    <li class="menu-header">Intelligence &amp; Finance</li>
+                    <!-- 8. AI Inventory Assistant -->
+                    <li id="menuAIAssistant" runat="server">
+                        <a href='<%= ResolveUrl("~/AIAssistant.aspx") %>'>
+                            <i class="bi bi-robot text-info"></i>
+                            <span>8. AI Assistant</span>
+                            <span class="badge bg-info text-dark rounded-pill ms-auto" style="font-size: 0.65rem;">AI</span>
+                        </a>
+                    </li>
+                    <!-- 9. Payment Management -->
+                    <li id="menuPayments" runat="server">
+                        <a href='<%= ResolveUrl("~/Payments/PaymentManagement.aspx") %>'>
+                            <i class="bi bi-credit-card-2-front"></i>
+                            <span>9. Payments</span>
+                        </a>
+                    </li>
+                    <!-- 10. Payment Receipts -->
+                    <li id="menuReceipts" runat="server">
+                        <a href='<%= ResolveUrl("~/Payments/Receipts.aspx") %>'>
+                            <i class="bi bi-receipt-cutoff"></i>
+                            <span>10. Payment Receipts</span>
+                        </a>
+                    </li>
+
+                    <!-- Communication & Support -->
+                    <li class="menu-header">Support &amp; Alerts</li>
+                    <!-- 11. Notifications -->
+                    <li id="menuNotifications" runat="server">
+                        <a href='<%= ResolveUrl("~/Notifications.aspx") %>'>
+                            <i class="bi bi-bell-fill"></i>
+                            <span>11. Notifications</span>
+                            <asp:Label ID="lblSidebarNotifBadge" runat="server" CssClass="badge bg-primary rounded-pill ms-auto" Visible="false">0</asp:Label>
+                        </a>
+                    </li>
+                    <!-- 12. Support Tickets -->
+                    <li id="menuTickets" runat="server">
+                        <a href='<%= ResolveUrl("~/Tickets/SupportTickets.aspx") %>'>
+                            <i class="bi bi-headset"></i>
+                            <span>12. Support Tickets</span>
+                        </a>
+                    </li>
+
+                    <!-- Reports & Data Tools -->
+                    <li class="menu-header">Analytics &amp; Data</li>
+                    <!-- 13. Reports -->
+                    <li id="menuReports" runat="server">
+                        <a href='<%= ResolveUrl("~/Reports/StockReport.aspx") %>'>
+                            <i class="bi bi-clipboard-data"></i>
+                            <span>13. Reports</span>
+                        </a>
+                    </li>
+                    <!-- 14. Import Data -->
+                    <li id="menuImport" runat="server">
+                        <a href='<%= ResolveUrl("~/Data/ImportData.aspx") %>'>
+                            <i class="bi bi-file-earmark-arrow-up"></i>
+                            <span>14. Import Data</span>
+                        </a>
+                    </li>
+                    <!-- 15. Export Data -->
+                    <li id="menuExport" runat="server">
+                        <a href='<%= ResolveUrl("~/Data/ExportData.aspx") %>'>
+                            <i class="bi bi-file-earmark-arrow-down"></i>
+                            <span>15. Export Data</span>
+                        </a>
+                    </li>
+
+                    <!-- User Account & Settings -->
+                    <li class="menu-header">Configuration</li>
+                    <!-- Admin Panel (Main Admin Only) -->
+                    <li id="menuAdminPanel" runat="server" visible="false">
+                        <a href='<%= ResolveUrl("~/Admin/AdminPanel.aspx") %>'>
+                            <i class="bi bi-shield-lock-fill text-warning"></i>
+                            <span>Admin Panel</span>
+                            <span class="badge bg-warning text-dark rounded-pill ms-auto" style="font-size: 0.65rem;">Main</span>
+                        </a>
+                    </li>
+                    <!-- 16. My Profile -->
+                    <li id="menuProfile" runat="server">
+                        <a href='<%= ResolveUrl("~/Profile.aspx") %>'>
+                            <i class="bi bi-person-badge"></i>
+                            <span>16. My Profile</span>
+                        </a>
+                    </li>
+                    <!-- 17. Settings -->
+                    <li id="menuSettings" runat="server">
+                        <a href='<%= ResolveUrl("~/Settings.aspx") %>'>
+                            <i class="bi bi-gear"></i>
+                            <span>17. Settings</span>
+                        </a>
+                    </li>
+                    <!-- 18. Logout -->
+                    <li>
+                        <asp:LinkButton ID="btnSidebarLogout" runat="server" OnClick="BtnLogout_Click" CausesValidation="false">
+                            <i class="bi bi-box-arrow-right text-danger"></i>
+                            <span>18. Logout</span>
+                        </asp:LinkButton>
+                    </li>
+                </ul>
+
+                <div class="sidebar-footer text-muted text-center small">
+                    <div>User: <strong class="text-white"><asp:Literal ID="litLoggedUser" runat="server"></asp:Literal></strong> (<asp:Literal ID="litLoggedRole" runat="server">Admin</asp:Literal>)</div>
+                    <div class="mt-1" style="font-size: 0.72rem;">&copy; <%: DateTime.Now.Year %> Inventory Management System</div>
+                </div>
+            </nav>
+
+            <!-- Main Content Area -->
+            <div id="content">
+                <!-- Top Navigation Bar -->
+                <header class="top-navbar">
+                    <div class="d-flex align-items-center gap-3">
+                        <button type="button" id="sidebarCollapse" class="btn btn-outline-secondary btn-sm" title="Toggle Sidebar">
+                            <i class="bi bi-list fs-5"></i>
+                        </button>
+                        <h5 class="mb-0 text-dark fw-bold d-none d-md-block">
+                            Inventory &amp; Stock Management System
+                        </h5>
+                    </div>
+
+                    <div class="d-flex align-items-center gap-2">
+                        <!-- AI Assistant Shortcut -->
+                        <a href='<%= ResolveUrl("~/AIAssistant.aspx") %>' class="btn btn-sm btn-outline-info d-none d-sm-inline-flex align-items-center gap-1" title="Ask AI Assistant">
+                            <i class="bi bi-robot"></i>
+                            <span class="fw-semibold">AI Assistant</span>
+                        </a>
+
+                        <!-- Low Stock Warning Icon -->
+                        <a href='<%= ResolveUrl("~/Reports/LowStock.aspx") %>' class="btn btn-sm btn-outline-warning position-relative" title="Low Stock Warning">
+                            <i class="bi bi-exclamation-triangle-fill"></i>
+                            <asp:Label ID="lblTopLowStockBadge" runat="server" CssClass="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" Visible="false">0</asp:Label>
+                        </a>
+
+                        <!-- In-App Notifications Dropdown -->
+                        <div class="dropdown">
+                            <button class="btn btn-sm btn-light border position-relative" type="button" id="dropdownNotif" data-bs-toggle="dropdown" aria-expanded="false" title="Notifications">
+                                <i class="bi bi-bell-fill text-secondary"></i>
+                                <asp:Label ID="lblTopNotifBadge" runat="server" CssClass="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-primary" Visible="false">0</asp:Label>
+                            </button>
+                            <div class="dropdown-menu dropdown-menu-end shadow-sm notif-dropdown p-0" aria-labelledby="dropdownNotif">
+                                <div class="p-3 border-bottom d-flex justify-content-between align-items-center bg-light">
+                                    <h6 class="mb-0 fw-bold"><i class="bi bi-bell me-1"></i> Notifications</h6>
+                                    <asp:LinkButton ID="btnMarkAllReadTop" runat="server" CssClass="small text-decoration-none" OnClick="BtnMarkAllReadTop_Click" CausesValidation="false">
+                                        Mark all as read
+                                    </asp:LinkButton>
+                                </div>
+                                <div class="notif-list-container">
+                                    <asp:Repeater ID="rptTopNotifications" runat="server">
+                                        <ItemTemplate>
+                                            <a href='<%# ResolveUrl(Eval("LinkUrl") != null && !string.IsNullOrEmpty(Eval("LinkUrl").ToString()) ? Eval("LinkUrl").ToString() : "~/Notifications.aspx") %>' class='<%# "notif-item " + (Convert.ToBoolean(Eval("IsRead")) ? "" : "unread") %>'>
+                                                <div class='<%# "notif-icon " + GetNotificationIconClass(Eval("Type").ToString()) %>'>
+                                                    <i class='<%# GetNotificationIcon(Eval("Type").ToString()) %>'></i>
+                                                </div>
+                                                <div class="flex-grow-1">
+                                                    <div class="fw-semibold small"><%# Eval("Title") %></div>
+                                                    <div class="text-muted small text-truncate" style="max-width: 250px;"><%# Eval("Message") %></div>
+                                                    <div class="text-muted" style="font-size: 0.7rem;"><%# Convert.ToDateTime(Eval("CreatedDate")).ToString("dd MMM, hh:mm tt") %></div>
+                                                </div>
+                                            </a>
+                                        </ItemTemplate>
+                                    </asp:Repeater>
+                                    <asp:Panel ID="pnlNoNotifs" runat="server" Visible="false" CssClass="p-4 text-center text-muted small">
+                                        <i class="bi bi-check-circle fs-3 text-success d-block mb-1"></i>
+                                        No unread notifications
+                                    </asp:Panel>
+                                </div>
+                                <div class="p-2 border-top text-center bg-light">
+                                    <a href='<%= ResolveUrl("~/Notifications.aspx") %>' class="small text-primary text-decoration-none fw-semibold">
+                                        View All Notifications &rarr;
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- User Profile Dropdown -->
+                        <div class="dropdown ms-1">
+                            <button class="btn btn-sm btn-light border dropdown-toggle d-flex align-items-center gap-2" type="button" data-bs-toggle="dropdown">
+                                <i class="bi bi-person-circle fs-6 text-primary"></i>
+                                <span class="fw-semibold"><asp:Literal ID="litTopUser" runat="server">Admin</asp:Literal></span>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+                                <li>
+                                    <h6 class="dropdown-header">
+                                        <asp:Literal ID="litDropdownUserRole" runat="server">System Administrator</asp:Literal>
+                                    </h6>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item" href='<%= ResolveUrl("~/Profile.aspx") %>'>
+                                        <i class="bi bi-person me-2"></i>My Profile
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item" href='<%= ResolveUrl("~/Settings.aspx") %>'>
+                                        <i class="bi bi-gear me-2"></i>Settings
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item" href='<%= ResolveUrl("~/Admin/ChangePassword.aspx") %>'>
+                                        <i class="bi bi-key me-2"></i>Change Password
+                                    </a>
+                                </li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li>
+                                    <asp:LinkButton ID="btnNavLogout" runat="server" CssClass="dropdown-item text-danger" OnClick="BtnLogout_Click" CausesValidation="false">
+                                        <i class="bi bi-box-arrow-right me-2"></i>Logout
+                                    </asp:LinkButton>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </header>
+
+                <!-- Page Content Injected Here -->
+                <main class="page-content">
+                    <asp:ContentPlaceHolder ID="MainContent" runat="server">
+                    </asp:ContentPlaceHolder>
+                </main>
+            </div>
+        </div>
+    </form>
+
+    <!-- Bootstrap 5 Bundle JS with Popper -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Chart.js for Visual Reports -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <!-- Custom App Script -->
+    <script src='<%= ResolveUrl("~/Scripts/script.js") %>'></script>
+
+    <asp:ContentPlaceHolder ID="FooterScripts" runat="server">
+    </asp:ContentPlaceHolder>
+</body>
+</html>

@@ -1,0 +1,68 @@
+# Build results
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Dd]ebugPublic/
+[Rr]elease/
+[Rr]eleases/
+x64/
+x86/
+bld/
+[Ll]og/
+[Ll]ogs/
+*.log
+
+# NuGet packages
+**/[Pp]ackages/*
+!**/[Pp]ackages/build/
+*.nupkg
+*.snupkg
+
+# Visual Studio / IDE files
+.vs/
+.vscode/
+.idea/
+*.user
+*.rsuser
+*.suo
+*.userosscache
+*.sln.docstates
+*.cache
+*.dbmdl
+*.opendb
+*.VC.db
+*.pidb
+*.svclog
+*.publishsettings
+*.pubxml.user
+
+# ASP.NET & runtime files
+[Aa]pp_[Dd]ata/
+Temporary ASP.NET Files/
+InventoryManagementSystem/Uploads/Profiles/*
+!InventoryManagementSystem/Uploads/Profiles/.gitkeep
+
+# Local SQL Server database files & backups
+*.mdf
+*.ldf
+*.ndf
+*.bak
+*.sqlite
+*.db
+*.db-shm
+*.db-wal
+
+# Local secrets & personal payment assets
+.env
+.env.*
+!.env.example
+secrets.json
+Web.local.config
+Web.*.local.config
+InventoryManagementSystem/Content/images/merchant-upi-qr.jpg
+
+# OS generated files
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+.DS_Store
