@@ -1,0 +1,101 @@
+@page
+@model OES.WEB.Pages.Student.Exams.IndexModel
+@{
+	ViewData["Title"] = "Available Exams";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+	<div>
+		<h1 class="h3 fw-bold mb-1">Available Exams</h1>
+		<p class="text-muted mb-0">Select an exam below and start when you're ready.</p>
+	</div>
+	<a asp-page="/Student/Results/Index" class="btn btn-outline-primary btn-sm">
+		<i class="bi bi-bar-chart-line me-1"></i> My Results
+	</a>
+</div>
+
+@if (TempData["ErrorMessage"] is string errorMessage)
+{
+	<div class="alert alert-danger alert-dismissible fade show" role="alert">
+		@errorMessage
+		<button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+	</div>
+}
+
+@if (Model.Exams.Count == 0)
+{
+	<div class="card border-0 shadow-sm rounded-4 p-5 text-center">
+		<div class="display-4 text-muted mb-3">&#128196;</div>
+		<h4 class="fw-bold">No Exams Available Right Now</h4>
+		<p class="text-muted mx-auto" style="max-width: 450px;">
+			There are no published exams at this time. Check back later or contact your administrator.
+		</p>
+	</div>
+}
+else
+{
+	<div class="row g-3">
+		@foreach (var exam in Model.Exams)
+		{
+			<div class="col-md-6 col-xl-4">
+				<div class="card border-0 shadow-sm rounded-4 h-100">
+					<div class="card-body p-4">
+						<div class="d-flex align-items-center gap-2 mb-2">
+							<span class="badge bg-success-subtle text-success border border-success-subtle">&#9679; Live</span>
+						</div>
+						<h5 class="fw-bold mb-1">@exam.Title</h5>
+						@if (!string.IsNullOrWhiteSpace(exam.Description))
+						{
+							<p class="text-muted small mb-3">@exam.Description</p>
+						}
+						else
+						{
+							<div class="mb-3"></div>
+						}
+
+						<div class="row g-2 mb-3">
+							<div class="col-6">
+								<div class="p-2 bg-light rounded-3 text-center">
+									<div class="small text-muted">Total Marks</div>
+									<div class="fw-bold text-dark">@exam.TotalMarks</div>
+								</div>
+							</div>
+							<div class="col-6">
+								<div class="p-2 bg-light rounded-3 text-center">
+									<div class="small text-muted">Passing Marks</div>
+									<div class="fw-bold text-success">@exam.PassingMarks</div>
+								</div>
+							</div>
+							<div class="col-6">
+								<div class="p-2 bg-light rounded-3 text-center">
+									<div class="small text-muted">Duration</div>
+									<div class="fw-bold">@exam.DurationMinutes min</div>
+								</div>
+							</div>
+							<div class="col-6">
+								<div class="p-2 bg-light rounded-3 text-center">
+									<div class="small text-muted">Ends At</div>
+									<div class="fw-bold small">@exam.EndUtc.ToLocalTime().ToString("MMM dd, HH:mm")</div>
+								</div>
+							</div>
+						</div>
+
+						<div class="text-muted small mb-3">
+							<i class="bi bi-calendar-event me-1"></i>
+							@exam.StartUtc.ToLocalTime().ToString("dd MMM yyyy, HH:mm") &ndash;
+							@exam.EndUtc.ToLocalTime().ToString("dd MMM yyyy, HH:mm")
+						</div>
+					</div>
+					<div class="card-footer bg-transparent border-0 pb-4 px-4">
+						<form method="post" asp-page-handler="Start">
+							<input type="hidden" name="examId" value="@exam.Id" />
+							<button type="submit" class="btn btn-primary w-100 fw-semibold">
+								&#128196; Start Exam
+							</button>
+						</form>
+					</div>
+				</div>
+			</div>
+		}
+	</div>
+}

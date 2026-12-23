@@ -1,0 +1,193 @@
+@page "{examId:int}"
+@model OES.WEB.Pages.Admin.Exams.Questions.IndexModel
+@using OES.MODELS.Examinations
+@{
+	ViewData["Title"] = "Verify & Manage MCQs - " + (Model.Exam?.Title ?? "Exam");
+	var isDraft = Model.Exam?.Status == ExamStatuses.Draft;
+}
+
+<div class="container-fluid px-0">
+	<!-- Top Bar -->
+	<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+		<div>
+			<div class="d-flex align-items-center gap-2 mb-1">
+				<span class="badge @(isDraft ? "bg-warning text-dark" : "bg-success text-white")">
+					@(isDraft ? "⏳ Draft Exam" : "✓ Published Exam")
+				</span>
+				<span class="text-muted small">ID: #@Model.Exam?.Id</span>
+			</div>
+			<h2 class="h3 fw-bold mb-0">Verify & Manage MCQs</h2>
+			<p class="text-muted small mb-0">Exam: <strong class="text-dark">@Model.Exam?.Title</strong></p>
+		</div>
+		<div class="d-flex flex-wrap gap-2">
+			<a asp-page="Create" asp-route-examId="@Model.Exam?.Id" class="btn btn-success fw-semibold shadow-sm">
+				<i class="bi bi-plus-circle me-1"></i> ➕ Manual Entry (Add MCQ)
+			</a>
+			@if (isDraft && Model.Questions.Count > 0)
+			{
+				<form method="post" asp-page-handler="Publish" asp-route-examId="@Model.Exam?.Id" class="d-inline">
+					<button type="submit" class="btn btn-primary fw-semibold shadow-sm" onclick="return confirm('Have you verified all questions? Publishing will make this exam visible to students.');">
+						<i class="bi bi-check2-circle me-1"></i> ✓ Verify & Publish Exam
+					</button>
+				</form>
+			}
+			<a asp-page="/Admin/Exams/Details" asp-route-id="@Model.Exam?.Id" class="btn btn-outline-secondary">
+				&larr; Back to Exam
+			</a>
+		</div>
+	</div>
+
+	<!-- Alerts -->
+	@if (!string.IsNullOrWhiteSpace(Model.StatusMessage))
+	{
+		<div class="alert alert-success alert-dismissible fade show" role="alert">
+			@Model.StatusMessage
+			<button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+		</div>
+	}
+	@if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
+	{
+		<div class="alert alert-danger alert-dismissible fade show" role="alert">
+			@Model.ErrorMessage
+			<button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+		</div>
+	}
+
+	<!-- Overview KPI Card -->
+	<div class="card border-0 shadow-sm rounded-3 p-3 mb-4 bg-light">
+		<div class="row g-3 text-center text-sm-start">
+			<div class="col-sm-3 border-end">
+				<div class="small text-muted fw-semibold">Total MCQs Added</div>
+				<div class="h3 fw-bold mb-0 text-dark">@Model.Questions.Count</div>
+			</div>
+			<div class="col-sm-3 border-end">
+				<div class="small text-muted fw-semibold">Questions Marks / Exam Total</div>
+				<div class="h3 fw-bold mb-0 @(Model.TotalQuestionsMarks == Model.Exam?.TotalMarks ? "text-success" : "text-primary")">
+					@Model.TotalQuestionsMarks <span class="small fw-normal text-muted">/ @Model.Exam?.TotalMarks pts</span>
+				</div>
+			</div>
+			<div class="col-sm-3 border-end">
+				<div class="small text-muted fw-semibold">Passing Marks Required</div>
+				<div class="h3 fw-bold mb-0 text-secondary">
+					@Model.Exam?.PassingMarks <span class="small fw-normal text-muted">pts</span>
+				</div>
+			</div>
+			<div class="col-sm-3">
+				<div class="small text-muted fw-semibold">Verification Status</div>
+				@if (Model.Questions.Count == 0)
+				{
+					<span class="badge bg-danger mt-1">No Questions Yet</span>
+				}
+				else if (isDraft)
+				{
+					<span class="badge bg-warning text-dark mt-1">Reviewing / Unverified</span>
+				}
+				else
+				{
+					<span class="badge bg-success mt-1">✓ Verified & Live</span>
+				}
+			</div>
+		</div>
+	</div>
+
+	<!-- Questions List -->
+	@if (Model.Questions.Count == 0)
+	{
+		<div class="card border-0 shadow-sm rounded-4 p-5 text-center">
+			<div class="display-4 text-muted mb-3">📋</div>
+			<h4 class="fw-bold">No MCQs added to this examination yet</h4>
+			<p class="text-muted mx-auto" style="max-width: 500px;">
+				Add questions manually using the button above to get started.
+			</p>
+			<div class="d-flex justify-content-center gap-3 mt-3">
+				<a asp-page="Create" asp-route-examId="@Model.Exam?.Id" class="btn btn-success px-4 py-2 fw-semibold">
+					➕ Manual Entry (Add MCQ)
+				</a>
+			</div>
+		</div>
+	}
+	else
+	{
+		<div class="d-flex justify-content-between align-items-center mb-3">
+			<h5 class="fw-bold mb-0">Question Bank Review (@Model.Questions.Count Questions)</h5>
+			<small class="text-muted">Review each question and verify that the correct option is marked.</small>
+		</div>
+
+		<div class="vstack gap-3 mb-4">
+			@for (var i = 0; i < Model.Questions.Count; i++)
+			{
+				var q = Model.Questions[i];
+				<div class="card border-0 shadow-sm rounded-3 p-3 p-md-4">
+					<div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+						<div class="d-flex align-items-start gap-2">
+							<span class="badge bg-dark rounded-circle px-2 py-1 fs-6">@(i + 1)</span>
+							<div>
+								<h5 class="fw-bold mb-1">@q.QuestionText</h5>
+								<div class="small text-muted">
+									<span class="badge bg-primary-subtle text-primary">+@q.Marks Marks</span>
+									@if (q.NegativeMarks > 0)
+									{
+										<span class="badge bg-danger-subtle text-danger ms-1">-@q.NegativeMarks Negative</span>
+									}
+								</div>
+							</div>
+						</div>
+						<div class="d-flex gap-2">
+							<a asp-page="Edit" asp-route-examId="@q.ExamId" asp-route-id="@q.Id" class="btn btn-sm btn-outline-primary" title="Edit Question">
+								<i class="bi bi-pencil"></i> Edit
+							</a>
+							<form method="post" asp-page-handler="Delete" class="d-inline" onsubmit="return confirm('Are you sure you want to delete Question @(i + 1)?');">
+								<input type="hidden" name="examId" value="@q.ExamId" />
+								<input type="hidden" name="id" value="@q.Id" />
+								<button type="submit" class="btn btn-sm btn-outline-danger" title="Delete Question">
+									<i class="bi bi-trash"></i> Delete
+								</button>
+							</form>
+						</div>
+					</div>
+
+					<!-- Options Grid -->
+					<div class="row g-2">
+						@foreach (var opt in q.Options)
+						{
+							<div class="col-md-6">
+								<div class="p-2 px-3 border rounded-3 d-flex justify-content-between align-items-center @(opt.IsCorrect ? "border-success bg-success-subtle text-success fw-bold" : "bg-light")">
+									<div>
+										<span class="badge @(opt.IsCorrect ? "bg-success text-white" : "bg-secondary text-white") me-2">@opt.OptionKey</span>
+										<span>@opt.OptionText</span>
+									</div>
+									@if (opt.IsCorrect)
+									{
+										<span class="badge bg-success text-white">
+											✓ Correct Answer
+										</span>
+									}
+								</div>
+							</div>
+						}
+					</div>
+				</div>
+			}
+		</div>
+
+		<!-- Bottom Action Bar -->
+		<div class="card border-0 shadow-sm rounded-3 p-3 bg-light d-flex flex-wrap justify-content-between align-items-center gap-2">
+			<div>
+				<span class="small text-muted">Finished verifying all @Model.Questions.Count questions?</span>
+			</div>
+			<div class="d-flex gap-2">
+				<a asp-page="Create" asp-route-examId="@Model.Exam?.Id" class="btn btn-sm btn-success fw-semibold">
+					➕ Add Another Question Manually
+				</a>
+				@if (isDraft)
+				{
+					<form method="post" asp-page-handler="Publish" asp-route-examId="@Model.Exam?.Id" class="d-inline">
+						<button type="submit" class="btn btn-sm btn-primary fw-semibold" onclick="return confirm('Publish this exam now for students?');">
+							✓ Verify & Publish Exam
+						</button>
+					</form>
+				}
+			</div>
+		</div>
+	}
+</div>
