@@ -1,0 +1,295 @@
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f4f6fb;color:#202535}
+.nav{background:#172554;padding:15px 5%;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.nav a{color:#fff;text-decoration:none;font-weight:bold}.nav .brand{font-size:19px;margin-right:auto}
+.container{max-width:1050px;margin:28px auto;padding:0 16px}
+.card{background:#fff;padding:24px;border-radius:10px;box-shadow:0 3px 14px #0000000c;margin-bottom:20px}
+h1,h2{color:#172554;margin-top:0}.field{margin:13px 0}.field label{display:block;font-weight:bold;margin-bottom:6px}
+input[type=text],input[type=email],input[type=password],input[type=date],input[type=time],select,textarea{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:6px;font-size:15px}
+.btn{display:inline-block;background:#2563eb;color:#fff!important;padding:10px 16px;border:0;border-radius:6px;text-decoration:none;cursor:pointer;margin:4px 3px 4px 0}
+.btn-danger{background:#dc2626}.btn-secondary{background:#475569}.message{display:block;margin:12px 0;color:#b91c1c;font-weight:bold}
+.success{color:#15803d}.grid{width:100%;border-collapse:collapse;margin-top:14px;background:#fff}
+.grid th{background:#e2e8f0;text-align:left}.grid th,.grid td{padding:10px;border:1px solid #cbd5e1}
+.grid a{margin-right:7px}.muted{color:#64748b}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}
+.stat{background:#eff6ff;padding:18px;border-radius:8px}.stat strong{font-size:25px;display:block;color:#1d4ed8}
+
+/* =====================================
+   LOGIN AND REGISTER AUTHENTICATION
+===================================== */
+
+.auth-page {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    background: #f4f6fb;
+}
+
+/* Left Visual Section */
+
+.auth-visual {
+    background: linear-gradient(135deg, #172554, #1e40af);
+    color: white;
+    padding: 45px 8%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 100vh;
+}
+
+    .auth-visual .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 21px;
+        font-weight: bold;
+    }
+
+.brand-icon {
+    font-size: 30px;
+}
+
+.visual-content {
+    max-width: 500px;
+}
+
+    .visual-content h1 {
+        color: white;
+        font-size: clamp(32px, 4vw, 48px);
+        line-height: 1.2;
+        margin-bottom: 20px;
+    }
+
+        .visual-content h1 span {
+            color: #93c5fd;
+        }
+
+    .visual-content p {
+        font-size: 17px;
+        line-height: 1.8;
+        color: #dbeafe;
+    }
+
+.visual-footer {
+    color: #bfdbfe;
+    font-size: 14px;
+}
+
+/* Right Login Section */
+
+.auth-content {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 35px 20px;
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 440px;
+    background: white;
+    padding: 40px;
+    border-radius: 16px;
+    box-shadow: 0 8px 35px rgba(0, 0, 0, 0.08);
+}
+
+.form-icon {
+    width: 58px;
+    height: 58px;
+    border-radius: 14px;
+    background: #eff6ff;
+    color: #2563eb;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    margin-bottom: 22px;
+}
+
+.auth-card h2 {
+    color: #172554;
+    font-size: 28px;
+    margin-bottom: 8px;
+}
+
+.form-subtitle {
+    color: #64748b;
+    margin-bottom: 28px;
+    font-size: 14px;
+}
+
+/* Input Fields */
+
+.auth-card .field {
+    margin-bottom: 20px;
+}
+
+    .auth-card .field label {
+        display: block;
+        font-weight: 600;
+        color: #334155;
+        margin-bottom: 8px;
+    }
+
+.auth-input {
+    width: 100%;
+    display: block;
+    padding: 13px 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 14px;
+    outline: none;
+}
+
+    .auth-input:focus {
+        border-color: #2563eb;
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+/* Remember Me */
+
+.form-options {
+    display: flex;
+    align-items: center;
+    margin: 16px 0 22px;
+}
+
+.remember {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #475569;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+    .remember input {
+        width: 16px;
+        height: 16px;
+        accent-color: #2563eb;
+    }
+
+/* Login Button */
+
+.auth-button {
+    width: 100%;
+    padding: 14px;
+    background: #2563eb;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+    .auth-button:hover {
+        background: #1d4ed8;
+    }
+
+/* Message */
+
+.auth-message {
+    display: block;
+    margin-top: 14px;
+    color: #dc2626;
+    font-size: 14px;
+}
+
+/* Divider */
+
+.form-divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 24px 0;
+    color: #94a3b8;
+}
+
+    .form-divider::before,
+    .form-divider::after {
+        content: "";
+        flex: 1;
+        height: 1px;
+        background: #e2e8f0;
+    }
+
+/* Register Link */
+
+.account-link {
+    text-align: center;
+    color: #64748b;
+    font-size: 14px;
+}
+
+    .account-link a {
+        color: #2563eb;
+        font-weight: bold;
+        text-decoration: none;
+    }
+
+        .account-link a:hover {
+            text-decoration: underline;
+        }
+
+/* Responsive Design */
+
+@media (max-width: 768px) {
+
+    .auth-page {
+        grid-template-columns: 1fr;
+    }
+
+    .auth-visual {
+        min-height: 250px;
+        padding: 25px;
+        gap: 30px;
+    }
+
+    .visual-content h1 {
+        font-size: 30px;
+    }
+
+    .visual-footer {
+        font-size: 12px;
+    }
+
+    .auth-content {
+        padding: 25px 16px;
+    }
+
+    .auth-card {
+        padding: 28px 22px;
+    }
+}
+
+.auth-page {
+    outline: 8px solid red !important;
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    min-height: 100vh !important;
+}
+
+.auth-visual {
+    background: navy !important;
+    color: white !important;
+}
+
+.auth-content {
+    display: flex !important;
+    justify-content: center !important;
+    align-items: center !important;
+}
+
+@media(max-width:600px) {
+    .grid {
+        font-size: 12px
+    }
+
+        .grid th, .grid td {
+            padding: 6px
+        }
+
+    .card {
+        padding: 16px
+    }
+}
