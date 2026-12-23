@@ -1,0 +1,98 @@
+@page "/fines"
+@attribute [Authorize(Roles = Roles.Staff)]
+@inject IFineService FineService
+@inject ISnackbar Snackbar
+
+<PageTitle>Fines — LibrarySystem</PageTitle>
+
+<div class="d-flex flex-wrap justify-space-between align-center mb-4 gap-2">
+    <div>
+        <MudText Typo="Typo.h4" Class="font-weight-bold">Fines Ledger</MudText>
+        <MudText Typo="Typo.body2" Color="Color.Secondary">Track and collect overdue return fines.</MudText>
+    </div>
+    <div class="d-flex gap-2">
+        <MudButton Variant="@(_isPaidFilter is null ? Variant.Filled : Variant.Outlined)" Color="Color.Primary" OnClick="@(() => FilterAsync(null))">All</MudButton>
+        <MudButton Variant="@(_isPaidFilter == false ? Variant.Filled : Variant.Outlined)" Color="Color.Warning" OnClick="@(() => FilterAsync(false))">Unpaid</MudButton>
+        <MudButton Variant="@(_isPaidFilter == true ? Variant.Filled : Variant.Outlined)" Color="Color.Success" OnClick="@(() => FilterAsync(true))">Paid</MudButton>
+    </div>
+</div>
+
+<MudPaper Elevation="2" Class="rounded-lg overflow-hidden">
+    <MudTable Items="_fines" Hover="true" Striped="true" Loading="_loading" Elevation="0">
+        <HeaderContent>
+            <MudTh>#</MudTh>
+            <MudTh>Book</MudTh>
+            <MudTh>Member</MudTh>
+            <MudTh>Due Date</MudTh>
+            <MudTh>Returned</MudTh>
+            <MudTh>Amount</MudTh>
+            <MudTh>Status</MudTh>
+            <MudTh Style="text-align:right">Action</MudTh>
+        </HeaderContent>
+        <RowTemplate>
+            <MudTd DataLabel="#">@context.Id</MudTd>
+            <MudTd DataLabel="Book">@context.BookTitle</MudTd>
+            <MudTd DataLabel="Member">@context.MemberName (@context.MemberCode)</MudTd>
+            <MudTd DataLabel="Due Date">@context.DueDate.ToString("yyyy-MM-dd")</MudTd>
+            <MudTd DataLabel="Returned">@(context.ReturnDate?.ToString("yyyy-MM-dd") ?? "—")</MudTd>
+            <MudTd DataLabel="Amount"><strong>@context.Amount.ToString("C2")</strong></MudTd>
+            <MudTd DataLabel="Status">
+                <MudChip T="string" Size="Size.Small" Color="@(context.IsPaid ? Color.Success : Color.Warning)">
+                    @(context.IsPaid ? $"Paid {context.PaidDate:yyyy-MM-dd}" : "Unpaid")
+                </MudChip>
+            </MudTd>
+            <MudTd DataLabel="Action" Style="text-align:right">
+                @if (!context.IsPaid)
+                {
+                    <MudButton Size="Size.Small" Variant="Variant.Filled" Color="Color.Success" OnClick="@(() => PayFineAsync(context))">
+                        Mark Paid
+                    </MudButton>
+                }
+            </MudTd>
+        </RowTemplate>
+        <NoRecordsContent>
+            <MudText Class="pa-6 text-center" Color="Color.Secondary">No fines found.</MudText>
+        </NoRecordsContent>
+    </MudTable>
+</MudPaper>
+
+@code {
+    private IReadOnlyList<FineDto> _fines = Array.Empty<FineDto>();
+    private bool? _isPaidFilter;
+    private bool _loading = true;
+
+    protected override async Task OnInitializedAsync() => await LoadAsync();
+
+    private async Task FilterAsync(bool? isPaid)
+    {
+        _isPaidFilter = isPaid;
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        _loading = true;
+        try
+        {
+            _fines = await FineService.GetAllAsync(_isPaidFilter);
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+
+    private async Task PayFineAsync(FineDto fine)
+    {
+        try
+        {
+            await FineService.PayAsync(fine.Id);
+            Snackbar.Add($"Fine #{fine.Id} ({fine.Amount:C2}) marked as paid.", Severity.Success);
+            await LoadAsync();
+        }
+        catch (DomainException ex)
+        {
+            Snackbar.Add(ex.Message, Severity.Error);
+        }
+    }
+}

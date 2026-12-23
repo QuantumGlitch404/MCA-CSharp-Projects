@@ -1,0 +1,45 @@
+<Router AppAssembly="typeof(Program).Assembly">
+    <Found Context="routeData">
+        <AuthorizeRouteView RouteData="routeData" DefaultLayout="typeof(MainLayout)">
+            <NotAuthorized>
+                <MudContainer MaxWidth="MaxWidth.Small" Class="mt-12">
+                    <MudPaper Elevation="3" Class="pa-8 text-center">
+                        <MudIcon Icon="@Icons.Material.Filled.Lock" Color="Color.Warning" Size="Size.Large" />
+                        <MudText Typo="Typo.h5" Class="mt-4 mb-2">Access Restricted</MudText>
+                        <MudText Typo="Typo.body1" Color="Color.Secondary" Class="mb-6">
+                            @if (context.User.Identity?.IsAuthenticated == true)
+                            {
+                                <span>You do not have permission to view this page.</span>
+                            }
+                            else
+                            {
+                                <span>Please sign in to access this page.</span>
+                            }
+                        </MudText>
+                        <MudButton Variant="Variant.Filled" Color="Color.Primary" Href="/login">
+                            @(context.User.Identity?.IsAuthenticated == true ? "Switch Account" : "Go to Login")
+                        </MudButton>
+                        <MudButton Variant="Variant.Text" Color="Color.Default" Href="/" Class="ml-2">
+                            Dashboard
+                        </MudButton>
+                    </MudPaper>
+                </MudContainer>
+            </NotAuthorized>
+            <Authorizing>
+                <MudProgressCircular Color="Color.Primary" Indeterminate="true" Class="ma-8" />
+            </Authorizing>
+        </AuthorizeRouteView>
+        <FocusOnNavigate RouteData="routeData" Selector="h1" />
+    </Found>
+    <NotFound>
+        <LayoutView Layout="typeof(MainLayout)">
+            <MudContainer MaxWidth="MaxWidth.Small" Class="mt-12">
+                <MudPaper Elevation="2" Class="pa-8 text-center">
+                    <MudIcon Icon="@Icons.Material.Filled.SearchOff" Color="Color.Info" Size="Size.Large" />
+                    <MudText Typo="Typo.h5" Class="mt-4 mb-2">Page Not Found</MudText>
+                    <MudButton Variant="Variant.Filled" Color="Color.Primary" Href="/">Return Home</MudButton>
+                </MudPaper>
+            </MudContainer>
+        </LayoutView>
+    </NotFound>
+</Router>

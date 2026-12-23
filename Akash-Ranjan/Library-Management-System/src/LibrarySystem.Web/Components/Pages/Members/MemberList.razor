@@ -1,0 +1,169 @@
+@page "/members"
+@attribute [Authorize(Roles = Roles.Staff)]
+@inject IMemberService MemberService
+@inject IDialogService DialogService
+@inject ISnackbar Snackbar
+
+<PageTitle>Members — LibrarySystem</PageTitle>
+
+<div class="d-flex flex-wrap justify-space-between align-center mb-4 gap-2">
+    <div>
+        <MudText Typo="Typo.h4" Class="font-weight-bold">Library Members</MudText>
+        <MudText Typo="Typo.body2" Color="Color.Secondary">View member status, active loans, and suspend or activate accounts.</MudText>
+    </div>
+    <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.PersonAdd" OnClick="OpenAddMemberDialogAsync">
+        Add Member
+    </MudButton>
+</div>
+
+<MudPaper Elevation="2" Class="pa-4 mb-4 rounded-lg">
+    <MudGrid Spacing="2" Class="align-center">
+        <MudItem xs="12" md="6">
+            <MudTextField T="string"
+                          @bind-Value="_searchTerm"
+                          Placeholder="Search by name, email, or member code..."
+                          Adornment="Adornment.Start"
+                          AdornmentIcon="@Icons.Material.Filled.Search"
+                          Immediate="true"
+                          Variant="Variant.Outlined"
+                          Margin="Margin.Dense"
+                          TextChanged="OnSearchChanged" />
+        </MudItem>
+        <MudItem xs="12" sm="6" md="3">
+            <MudSelect T="MemberStatus?" Label="Status" Value="_statusFilter" ValueChanged="OnStatusChanged" Clearable="true" Variant="Variant.Outlined" Margin="Margin.Dense">
+                <MudSelectItem T="MemberStatus?" Value="@((MemberStatus?)MemberStatus.Active)">Active</MudSelectItem>
+                <MudSelectItem T="MemberStatus?" Value="@((MemberStatus?)MemberStatus.Suspended)">Suspended</MudSelectItem>
+            </MudSelect>
+        </MudItem>
+        <MudItem xs="12" sm="6" md="3" Class="d-flex justify-end">
+            <MudButton Variant="Variant.Outlined" OnClick="ResetAsync" StartIcon="@Icons.Material.Filled.Refresh">Reset</MudButton>
+        </MudItem>
+    </MudGrid>
+</MudPaper>
+
+<MudPaper Elevation="2" Class="rounded-lg overflow-hidden">
+    <MudTable Items="_members" Hover="true" Striped="true" Loading="_loading" Elevation="0">
+        <HeaderContent>
+            <MudTh>Code</MudTh>
+            <MudTh>Name</MudTh>
+            <MudTh>Email</MudTh>
+            <MudTh>Phone</MudTh>
+            <MudTh>Joined</MudTh>
+            <MudTh>Active Loans</MudTh>
+            <MudTh>Status</MudTh>
+            <MudTh Style="text-align:right">Actions</MudTh>
+        </HeaderContent>
+        <RowTemplate>
+            <MudTd DataLabel="Code"><strong>@context.MemberCode</strong></MudTd>
+            <MudTd DataLabel="Name">@context.FullName</MudTd>
+            <MudTd DataLabel="Email">@context.Email</MudTd>
+            <MudTd DataLabel="Phone">@(context.Phone ?? "—")</MudTd>
+            <MudTd DataLabel="Joined">@context.MembershipDate.ToString("yyyy-MM-dd")</MudTd>
+            <MudTd DataLabel="Active Loans">
+                <MudChip T="string" Size="Size.Small" Color="@(context.ActiveLoanCount > 0 ? Color.Info : Color.Default)">
+                    @context.ActiveLoanCount
+                </MudChip>
+            </MudTd>
+            <MudTd DataLabel="Status">
+                <MudChip T="string" Size="Size.Small" Color="@(context.Status == MemberStatus.Active ? Color.Success : Color.Error)">
+                    @context.Status
+                </MudChip>
+            </MudTd>
+            <MudTd DataLabel="Actions" Style="text-align:right">
+                @if (context.Status == MemberStatus.Active)
+                {
+                    <MudButton Size="Size.Small" Variant="Variant.Outlined" Color="Color.Error"
+                               OnClick="@(() => ToggleStatusAsync(context, MemberStatus.Suspended))">
+                        Suspend
+                    </MudButton>
+                }
+                else
+                {
+                    <MudButton Size="Size.Small" Variant="Variant.Filled" Color="Color.Success"
+                               OnClick="@(() => ToggleStatusAsync(context, MemberStatus.Active))">
+                        Activate
+                    </MudButton>
+                }
+            </MudTd>
+        </RowTemplate>
+        <NoRecordsContent>
+            <MudText Class="pa-6 text-center" Color="Color.Secondary">No members found.</MudText>
+        </NoRecordsContent>
+    </MudTable>
+</MudPaper>
+
+@code {
+    private IReadOnlyList<MemberDto> _members = Array.Empty<MemberDto>();
+    private string? _searchTerm;
+    private MemberStatus? _statusFilter;
+    private bool _loading = true;
+
+    protected override async Task OnInitializedAsync() => await LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        _loading = true;
+        try
+        {
+            _members = await MemberService.SearchAsync(_searchTerm, _statusFilter);
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+
+    private async Task OnSearchChanged(string value)
+    {
+        _searchTerm = value;
+        await LoadAsync();
+    }
+
+    private async Task OnStatusChanged(MemberStatus? value)
+    {
+        _statusFilter = value;
+        await LoadAsync();
+    }
+
+    private async Task ResetAsync()
+    {
+        _searchTerm = null;
+        _statusFilter = null;
+        await LoadAsync();
+    }
+
+    private async Task ToggleStatusAsync(MemberDto member, MemberStatus newStatus)
+    {
+        try
+        {
+            await MemberService.UpdateStatusAsync(member.Id, newStatus);
+            Snackbar.Add($"{member.FullName} is now {newStatus}.", newStatus == MemberStatus.Active ? Severity.Success : Severity.Warning);
+            await LoadAsync();
+        }
+        catch (DomainException ex)
+        {
+            Snackbar.Add(ex.Message, Severity.Error);
+        }
+    }
+
+    private async Task OpenAddMemberDialogAsync()
+    {
+        var dialog = await DialogService.ShowAsync<MemberDialog>("Add Library Member");
+        var result = await dialog.Result;
+        if (result is null || result.Canceled || result.Data is not CreateMemberDto dto)
+        {
+            return;
+        }
+
+        try
+        {
+            var created = await MemberService.CreateAsync(dto);
+            Snackbar.Add($"Member {created.FullName} ({created.MemberCode}) created!", Severity.Success);
+            await LoadAsync();
+        }
+        catch (DomainException ex)
+        {
+            Snackbar.Add(ex.Message, Severity.Error);
+        }
+    }
+}

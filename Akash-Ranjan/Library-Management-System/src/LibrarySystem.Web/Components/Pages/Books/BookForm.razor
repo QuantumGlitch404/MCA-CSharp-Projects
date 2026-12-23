@@ -1,0 +1,182 @@
+@page "/books/create"
+@page "/books/edit/{Id:int}"
+@attribute [Authorize(Roles = Roles.Staff)]
+@inject IBookService BookService
+@inject ICatalogService CatalogService
+@inject ISnackbar Snackbar
+@inject NavigationManager Navigation
+
+<PageTitle>@(_isEdit ? "Edit Book" : "Add Book") — LibrarySystem</PageTitle>
+
+<MudButton Variant="Variant.Text" StartIcon="@Icons.Material.Filled.ArrowBack" Href="/books" Class="mb-2">
+    Back to Catalogue
+</MudButton>
+
+<MudText Typo="Typo.h4" Class="font-weight-bold mb-4">@(_isEdit ? "Edit Book" : "Add New Book")</MudText>
+
+<MudPaper Elevation="2" Class="pa-6 rounded-lg" Style="max-width: 820px;">
+    <MudForm @ref="_form" @bind-IsValid="_isValid">
+        <MudGrid Spacing="3">
+            <MudItem xs="12" sm="8">
+                <MudTextField T="string" Label="Title" @bind-Value="_title" Required="true" MaxLength="200" Variant="Variant.Outlined" />
+            </MudItem>
+            <MudItem xs="12" sm="4">
+                <MudTextField T="string" Label="ISBN" @bind-Value="_isbn" Required="true" MaxLength="32" Variant="Variant.Outlined" />
+            </MudItem>
+
+            <MudItem xs="12" sm="4">
+                <MudSelect T="int" Label="Author" @bind-Value="_authorId" Required="true" Variant="Variant.Outlined">
+                    @foreach (var author in _authors)
+                    {
+                        <MudSelectItem T="int" Value="@author.Id">@author.FullName</MudSelectItem>
+                    }
+                </MudSelect>
+            </MudItem>
+            <MudItem xs="12" sm="4">
+                <MudSelect T="int" Label="Publisher" @bind-Value="_publisherId" Required="true" Variant="Variant.Outlined">
+                    @foreach (var pub in _publishers)
+                    {
+                        <MudSelectItem T="int" Value="@pub.Id">@pub.Name</MudSelectItem>
+                    }
+                </MudSelect>
+            </MudItem>
+            <MudItem xs="12" sm="4">
+                <MudSelect T="int" Label="Genre" @bind-Value="_genreId" Required="true" Variant="Variant.Outlined">
+                    @foreach (var genre in _genres)
+                    {
+                        <MudSelectItem T="int" Value="@genre.Id">@genre.Name</MudSelectItem>
+                    }
+                </MudSelect>
+            </MudItem>
+
+            <MudItem xs="12" sm="4">
+                <MudNumericField T="int" Label="Published Year" @bind-Value="_publishedYear" Min="1000" Max="@(DateTime.UtcNow.Year + 1)" Variant="Variant.Outlined" />
+            </MudItem>
+            <MudItem xs="12" sm="4">
+                <MudNumericField T="int" Label="Total Copies" @bind-Value="_totalCopies" Min="1" Variant="Variant.Outlined" />
+            </MudItem>
+            <MudItem xs="12" sm="4">
+                <MudTextField T="string" Label="Language" @bind-Value="_language" Variant="Variant.Outlined" />
+            </MudItem>
+
+            <MudItem xs="12">
+                <MudTextField T="string" Label="Description" @bind-Value="_description" Lines="3" Variant="Variant.Outlined" />
+            </MudItem>
+
+            <MudItem xs="12" Class="d-flex gap-2 justify-end">
+                <MudButton Variant="Variant.Outlined" Href="/books">Cancel</MudButton>
+                <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="SaveAsync" Disabled="_saving">
+                    @(_saving ? "Saving..." : (_isEdit ? "Update Book" : "Create Book"))
+                </MudButton>
+            </MudItem>
+        </MudGrid>
+    </MudForm>
+</MudPaper>
+
+@code {
+    [Parameter] public int? Id { get; set; }
+
+    private bool _isEdit => Id.HasValue;
+    private MudForm? _form;
+    private bool _isValid;
+    private bool _saving;
+
+    private string _title = string.Empty;
+    private string _isbn = string.Empty;
+    private int _authorId;
+    private int _publisherId;
+    private int _genreId;
+    private int _publishedYear = DateTime.UtcNow.Year;
+    private int _totalCopies = 1;
+    private string? _language = "English";
+    private string? _description;
+
+    private IReadOnlyList<AuthorDto> _authors = Array.Empty<AuthorDto>();
+    private IReadOnlyList<PublisherDto> _publishers = Array.Empty<PublisherDto>();
+    private IReadOnlyList<GenreDto> _genres = Array.Empty<GenreDto>();
+
+    protected override async Task OnInitializedAsync()
+    {
+        _authors = await CatalogService.GetAuthorsAsync();
+        _publishers = await CatalogService.GetPublishersAsync();
+        _genres = await CatalogService.GetGenresAsync();
+
+        if (_isEdit && Id.HasValue)
+        {
+            var book = await BookService.GetByIdAsync(Id.Value);
+            _title = book.Title;
+            _isbn = book.ISBN;
+            _authorId = book.AuthorId;
+            _publisherId = book.PublisherId;
+            _genreId = book.GenreId;
+            _publishedYear = book.PublishedYear;
+            _totalCopies = book.TotalCopies;
+            _language = book.Language;
+            _description = book.Description;
+        }
+        else
+        {
+            _authorId = _authors.FirstOrDefault()?.Id ?? 0;
+            _publisherId = _publishers.FirstOrDefault()?.Id ?? 0;
+            _genreId = _genres.FirstOrDefault()?.Id ?? 0;
+        }
+    }
+
+    private async Task SaveAsync()
+    {
+        if (_form is not null)
+        {
+            await _form.Validate();
+            if (!_isValid)
+            {
+                return;
+            }
+        }
+
+        _saving = true;
+        try
+        {
+            if (_isEdit && Id.HasValue)
+            {
+                await BookService.UpdateAsync(Id.Value, new UpdateBookDto
+                {
+                    Title = _title,
+                    ISBN = _isbn,
+                    AuthorId = _authorId,
+                    PublisherId = _publisherId,
+                    GenreId = _genreId,
+                    PublishedYear = _publishedYear,
+                    TotalCopies = _totalCopies,
+                    Language = _language,
+                    Description = _description
+                });
+                Snackbar.Add("Book updated successfully!", Severity.Success);
+            }
+            else
+            {
+                await BookService.CreateAsync(new CreateBookDto
+                {
+                    Title = _title,
+                    ISBN = _isbn,
+                    AuthorId = _authorId,
+                    PublisherId = _publisherId,
+                    GenreId = _genreId,
+                    PublishedYear = _publishedYear,
+                    TotalCopies = _totalCopies,
+                    Language = _language,
+                    Description = _description
+                });
+                Snackbar.Add("Book added to catalogue!", Severity.Success);
+            }
+            Navigation.NavigateTo("/books");
+        }
+        catch (DomainException ex)
+        {
+            Snackbar.Add(ex.Message, Severity.Error);
+        }
+        finally
+        {
+            _saving = false;
+        }
+    }
+}

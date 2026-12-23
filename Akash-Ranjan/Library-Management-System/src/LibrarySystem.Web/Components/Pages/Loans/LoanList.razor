@@ -1,0 +1,152 @@
+@page "/loans"
+@attribute [Authorize(Roles = Roles.Staff)]
+@inject ILoanService LoanService
+@inject ISnackbar Snackbar
+
+<PageTitle>Loans — LibrarySystem</PageTitle>
+
+<div class="d-flex flex-wrap justify-space-between align-center mb-4 gap-2">
+    <div>
+        <MudText Typo="Typo.h4" Class="font-weight-bold">Loans Management</MudText>
+        <MudText Typo="Typo.body2" Color="Color.Secondary">Track active, overdue, and returned loans. Overdue rows are highlighted.</MudText>
+    </div>
+    <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.AddCircle" Href="/loans/borrow">
+        Borrow Book
+    </MudButton>
+</div>
+
+<MudPaper Elevation="2" Class="pa-4 mb-4 rounded-lg">
+    <div class="d-flex flex-wrap gap-2">
+        <MudButton Variant="@(_statusFilter is null ? Variant.Filled : Variant.Outlined)" Color="Color.Primary" OnClick="@(() => FilterAsync(null))">
+            All Loans
+        </MudButton>
+        <MudButton Variant="@(_statusFilter == LoanStatus.Active ? Variant.Filled : Variant.Outlined)" Color="Color.Info" OnClick="@(() => FilterAsync(LoanStatus.Active))">
+            Active
+        </MudButton>
+        <MudButton Variant="@(_statusFilter == LoanStatus.Overdue ? Variant.Filled : Variant.Outlined)" Color="Color.Error" OnClick="@(() => FilterAsync(LoanStatus.Overdue))">
+            Overdue
+        </MudButton>
+        <MudButton Variant="@(_statusFilter == LoanStatus.Returned ? Variant.Filled : Variant.Outlined)" Color="Color.Success" OnClick="@(() => FilterAsync(LoanStatus.Returned))">
+            Returned
+        </MudButton>
+    </div>
+</MudPaper>
+
+<MudPaper Elevation="2" Class="rounded-lg overflow-hidden">
+    <MudTable Items="_loans" Hover="true" Loading="_loading" Elevation="0" RowClassFunc="GetRowClass">
+        <HeaderContent>
+            <MudTh>#</MudTh>
+            <MudTh>Book</MudTh>
+            <MudTh>Member</MudTh>
+            <MudTh>Loan Date</MudTh>
+            <MudTh>Due Date</MudTh>
+            <MudTh>Return Date</MudTh>
+            <MudTh>Status</MudTh>
+            <MudTh>Fine</MudTh>
+            <MudTh Style="text-align:right">Action</MudTh>
+        </HeaderContent>
+        <RowTemplate>
+            <MudTd DataLabel="#">@context.Id</MudTd>
+            <MudTd DataLabel="Book">
+                <MudLink Href="@($"/books/{context.BookId}")">@context.BookTitle</MudLink>
+            </MudTd>
+            <MudTd DataLabel="Member">@context.MemberName (@context.MemberCode)</MudTd>
+            <MudTd DataLabel="Loan Date">@context.LoanDate.ToString("yyyy-MM-dd")</MudTd>
+            <MudTd DataLabel="Due Date">@context.DueDate.ToString("yyyy-MM-dd")</MudTd>
+            <MudTd DataLabel="Return Date">@(context.ReturnDate?.ToString("yyyy-MM-dd") ?? "—")</MudTd>
+            <MudTd DataLabel="Status">
+                <MudChip T="string" Size="Size.Small" Color="@GetStatusColor(context.Status)">
+                    @context.Status
+                    @if (context.IsOverdue)
+                    {
+                        <span> (@context.DaysOverdue d)</span>
+                    }
+                </MudChip>
+            </MudTd>
+            <MudTd DataLabel="Fine">
+                @if (context.ReturnDate is not null)
+                {
+                    @(context.FineAmount > 0 ? context.FineAmount.ToString("C2") : "—")
+                }
+                else if (context.IsOverdue)
+                {
+                    <MudText Color="Color.Error" Typo="Typo.body2">Est. @context.EstimatedFine.ToString("C2")</MudText>
+                }
+                else
+                {
+                    <span>—</span>
+                }
+            </MudTd>
+            <MudTd DataLabel="Action" Style="text-align:right">
+                @if (context.ReturnDate is null)
+                {
+                    <MudButton Size="Size.Small" Variant="Variant.Filled" Color="Color.Success"
+                               OnClick="@(() => ReturnLoanAsync(context))">
+                        Return
+                    </MudButton>
+                }
+            </MudTd>
+        </RowTemplate>
+        <NoRecordsContent>
+            <MudText Class="pa-6 text-center" Color="Color.Secondary">No loans found for this filter.</MudText>
+        </NoRecordsContent>
+    </MudTable>
+</MudPaper>
+
+@code {
+    private IReadOnlyList<LoanDto> _loans = Array.Empty<LoanDto>();
+    private LoanStatus? _statusFilter;
+    private bool _loading = true;
+
+    protected override async Task OnInitializedAsync() => await LoadAsync();
+
+    private async Task FilterAsync(LoanStatus? status)
+    {
+        _statusFilter = status;
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        _loading = true;
+        try
+        {
+            _loans = await LoanService.GetAllAsync(_statusFilter);
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+
+    private async Task ReturnLoanAsync(LoanDto loan)
+    {
+        try
+        {
+            var result = await LoanService.ReturnAsync(loan.Id);
+            if (result.FineAmount > 0)
+            {
+                Snackbar.Add($"Returned '{loan.BookTitle}'. Late fine generated: {result.FineAmount:C2}.", Severity.Warning);
+            }
+            else
+            {
+                Snackbar.Add($"Returned '{loan.BookTitle}' on time!", Severity.Success);
+            }
+            await LoadAsync();
+        }
+        catch (DomainException ex)
+        {
+            Snackbar.Add(ex.Message, Severity.Error);
+        }
+    }
+
+    private static Color GetStatusColor(LoanStatus status) => status switch
+    {
+        LoanStatus.Returned => Color.Success,
+        LoanStatus.Overdue => Color.Error,
+        _ => Color.Info
+    };
+
+    private static string GetRowClass(LoanDto loan, int index) =>
+        loan.IsOverdue ? "overdue-row" : string.Empty;
+}

@@ -1,0 +1,59 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: library-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-librarydb}
+      POSTGRES_USER: ${POSTGRES_USER:-library_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ChangeThisStrongPassword123!}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-library_user} -d ${POSTGRES_DB:-librarydb}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - library_net
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: library-web
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "${APP_PORT:-8080}:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      DatabaseProvider: PostgreSQL
+      ConnectionStrings__DefaultConnection: Host=db;Port=5432;Database=${POSTGRES_DB:-librarydb};Username=${POSTGRES_USER:-library_user};Password=${POSTGRES_PASSWORD:-ChangeThisStrongPassword123!}
+      Jwt__Key: ${JWT_SECRET_KEY:-ReplaceWithASecureRandomSecretKeyAtLeast32CharsLong!}
+      Jwt__Issuer: ${JWT_ISSUER:-LibrarySystem}
+      Jwt__Audience: ${JWT_AUDIENCE:-LibrarySystemClients}
+      Jwt__ExpiryMinutes: ${JWT_EXPIRY_MINUTES:-120}
+      LibrarySettings__LoanPeriodDays: ${LIBRARY_LOAN_PERIOD_DAYS:-14}
+      LibrarySettings__FinePerDay: ${LIBRARY_FINE_PER_DAY:-5.00}
+      LibrarySettings__ReservationExpiryDays: ${LIBRARY_RESERVATION_EXPIRY_DAYS:-3}
+      SeedUsers__AdminEmail: ${SEED_ADMIN_EMAIL:-admin@library.local}
+      SeedUsers__AdminPassword: ${SEED_ADMIN_PASSWORD:-Admin@Library123!}
+      SeedUsers__LibrarianEmail: ${SEED_LIBRARIAN_EMAIL:-librarian@library.local}
+      SeedUsers__LibrarianPassword: ${SEED_LIBRARIAN_PASSWORD:-Librarian@Library123!}
+      SeedUsers__MemberEmail: ${SEED_MEMBER_EMAIL:-member@library.local}
+      SeedUsers__MemberPassword: ${SEED_MEMBER_PASSWORD:-Member@Library123!}
+    volumes:
+      - app_logs:/app/logs
+    networks:
+      - library_net
+
+volumes:
+  postgres_data:
+  app_logs:
+
+networks:
+  library_net:
+    driver: bridge

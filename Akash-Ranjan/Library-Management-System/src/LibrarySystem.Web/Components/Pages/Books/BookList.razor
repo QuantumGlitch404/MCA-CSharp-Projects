@@ -1,0 +1,234 @@
+@page "/books"
+@inject IBookService BookService
+@inject ICatalogService CatalogService
+@inject ILoanService LoanService
+@inject IMemberService MemberService
+@inject AuthenticationStateProvider AuthStateProvider
+@inject ISnackbar Snackbar
+@inject IDialogService DialogService
+@inject NavigationManager Navigation
+
+<PageTitle>Catalogue — LibrarySystem</PageTitle>
+
+<div class="d-flex flex-wrap justify-space-between align-center mb-4 gap-2">
+    <div>
+        <MudText Typo="Typo.h4" Class="font-weight-bold">Book Catalogue</MudText>
+        <MudText Typo="Typo.body2" Color="Color.Secondary">Search, sort, and borrow books from the library collection.</MudText>
+    </div>
+    <AuthorizeView Roles="@Roles.Staff">
+        <Authorized>
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" Href="/books/create">
+                Add Book
+            </MudButton>
+        </Authorized>
+    </AuthorizeView>
+</div>
+
+<MudPaper Elevation="2" Class="pa-4 mb-4 rounded-lg">
+    <MudGrid Spacing="2" Class="align-center">
+        <MudItem xs="12" md="5">
+            <MudTextField T="string"
+                          @bind-Value="_searchTerm"
+                          Placeholder="Search by title, ISBN, or author..."
+                          Adornment="Adornment.Start"
+                          AdornmentIcon="@Icons.Material.Filled.Search"
+                          Immediate="true"
+                          Variant="Variant.Outlined"
+                          Margin="Margin.Dense"
+                          TextChanged="OnSearchChanged" />
+        </MudItem>
+        <MudItem xs="12" sm="4" md="3">
+            <MudSelect T="int?" Label="Genre" Value="_selectedGenreId" ValueChanged="OnGenreChanged" Clearable="true" Variant="Variant.Outlined" Margin="Margin.Dense">
+                @foreach (var genre in _genres)
+                {
+                    <MudSelectItem T="int?" Value="@((int?)genre.Id)">@genre.Name</MudSelectItem>
+                }
+            </MudSelect>
+        </MudItem>
+        <MudItem xs="12" sm="4" md="2">
+            <MudCheckBox T="bool" Value="_onlyAvailable" ValueChanged="OnAvailabilityChanged" Label="Available only" Color="Color.Primary" />
+        </MudItem>
+        <MudItem xs="12" sm="4" md="2" Class="d-flex justify-end">
+            <MudButton Variant="Variant.Outlined" Color="Color.Default" OnClick="ResetFiltersAsync" StartIcon="@Icons.Material.Filled.Refresh">
+                Reset
+            </MudButton>
+        </MudItem>
+    </MudGrid>
+</MudPaper>
+
+<MudPaper Elevation="2" Class="rounded-lg overflow-hidden">
+    <MudTable Items="_books" Hover="true" Striped="true" Loading="_loading" Elevation="0" Breakpoint="Breakpoint.Sm">
+        <HeaderContent>
+            <MudTh><MudTableSortLabel SortBy="new Func<BookDto, object>(x => x.Title)">Title</MudTableSortLabel></MudTh>
+            <MudTh><MudTableSortLabel SortBy="new Func<BookDto, object>(x => x.AuthorName)">Author</MudTableSortLabel></MudTh>
+            <MudTh>ISBN</MudTh>
+            <MudTh><MudTableSortLabel SortBy="new Func<BookDto, object>(x => x.GenreName)">Genre</MudTableSortLabel></MudTh>
+            <MudTh><MudTableSortLabel SortBy="new Func<BookDto, object>(x => x.PublishedYear)">Year</MudTableSortLabel></MudTh>
+            <MudTh><MudTableSortLabel SortBy="new Func<BookDto, object>(x => x.AvailableCopies)">Availability</MudTableSortLabel></MudTh>
+            <MudTh Style="text-align:right">Actions</MudTh>
+        </HeaderContent>
+        <RowTemplate>
+            <MudTd DataLabel="Title">
+                <MudLink Href="@($"/books/{context.Id}")" Color="Color.Primary" Class="font-weight-medium">
+                    @context.Title
+                </MudLink>
+            </MudTd>
+            <MudTd DataLabel="Author">@context.AuthorName</MudTd>
+            <MudTd DataLabel="ISBN">@context.ISBN</MudTd>
+            <MudTd DataLabel="Genre">@context.GenreName</MudTd>
+            <MudTd DataLabel="Year">@context.PublishedYear</MudTd>
+            <MudTd DataLabel="Availability">
+                @if (context.IsAvailable)
+                {
+                    <MudChip T="string" Color="Color.Success" Size="Size.Small">
+                        @context.AvailableCopies / @context.TotalCopies Available
+                    </MudChip>
+                }
+                else
+                {
+                    <MudChip T="string" Color="Color.Error" Size="Size.Small">Out of Stock</MudChip>
+                }
+            </MudTd>
+            <MudTd DataLabel="Actions" Style="text-align:right">
+                <MudButton Size="Size.Small" Variant="Variant.Text" Color="Color.Primary" Href="@($"/books/{context.Id}")">
+                    Details
+                </MudButton>
+
+                <AuthorizeView Roles="@Roles.Member" Context="memberAuth">
+                    <Authorized>
+                        @if (context.IsAvailable)
+                        {
+                            <MudButton Size="Size.Small" Variant="Variant.Filled" Color="Color.Secondary"
+                                       OnClick="@(() => BorrowAsCurrentMemberAsync(context))" Class="ml-1">
+                                Borrow
+                            </MudButton>
+                        }
+                    </Authorized>
+                </AuthorizeView>
+
+                <AuthorizeView Roles="@Roles.Staff" Context="staffAuth">
+                    <Authorized>
+                        <MudIconButton Icon="@Icons.Material.Filled.Edit" Size="Size.Small" Color="Color.Info"
+                                       Href="@($"/books/edit/{context.Id}")" />
+                        <MudIconButton Icon="@Icons.Material.Filled.Delete" Size="Size.Small" Color="Color.Error"
+                                       OnClick="@(() => DeleteBookAsync(context))" />
+                    </Authorized>
+                </AuthorizeView>
+            </MudTd>
+        </RowTemplate>
+        <NoRecordsContent>
+            <MudText Class="pa-6 text-center" Color="Color.Secondary">No books match your current search criteria.</MudText>
+        </NoRecordsContent>
+    </MudTable>
+</MudPaper>
+
+@code {
+    private IReadOnlyList<BookDto> _books = Array.Empty<BookDto>();
+    private IReadOnlyList<GenreDto> _genres = Array.Empty<GenreDto>();
+    private string? _searchTerm;
+    private int? _selectedGenreId;
+    private bool _onlyAvailable;
+    private bool _loading = true;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _genres = await CatalogService.GetGenresAsync();
+        await LoadBooksAsync();
+    }
+
+    private async Task LoadBooksAsync()
+    {
+        _loading = true;
+        try
+        {
+            _books = await BookService.SearchAsync(_searchTerm, null, _selectedGenreId, _onlyAvailable ? true : null);
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+
+    private async Task OnSearchChanged(string value)
+    {
+        _searchTerm = value;
+        await LoadBooksAsync();
+    }
+
+    private async Task OnAvailabilityChanged(bool value)
+    {
+        _onlyAvailable = value;
+        await LoadBooksAsync();
+    }
+
+    private async Task OnGenreChanged(int? value)
+    {
+        _selectedGenreId = value;
+        await LoadBooksAsync();
+    }
+
+    private async Task ResetFiltersAsync()
+    {
+        _searchTerm = null;
+        _selectedGenreId = null;
+        _onlyAvailable = false;
+        await LoadBooksAsync();
+    }
+
+    private async Task BorrowAsCurrentMemberAsync(BookDto book)
+    {
+        try
+        {
+            var authState = await AuthStateProvider.GetAuthenticationStateAsync();
+            var userId = authState.User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (string.IsNullOrEmpty(userId))
+            {
+                Navigation.NavigateTo("/login");
+                return;
+            }
+
+            var member = await MemberService.GetByUserIdAsync(userId);
+            if (member is null)
+            {
+                Snackbar.Add("Your account is not linked to a library member profile.", Severity.Warning);
+                return;
+            }
+
+            await LoanService.BorrowAsync(new BorrowBookDto { BookId = book.Id, MemberId = member.Id });
+            Snackbar.Add($"Borrowed '{book.Title}' successfully!", Severity.Success);
+            await LoadBooksAsync();
+        }
+        catch (DomainException ex)
+        {
+            Snackbar.Add(ex.Message, Severity.Error);
+        }
+    }
+
+    private async Task DeleteBookAsync(BookDto book)
+    {
+        var parameters = new DialogParameters<ConfirmDialog>
+        {
+            { x => x.ContentText, $"Are you sure you want to delete '{book.Title}'? Books with loan history cannot be deleted." },
+            { x => x.ButtonText, "Delete" },
+            { x => x.Color, Color.Error }
+        };
+
+        var dialog = await DialogService.ShowAsync<ConfirmDialog>("Delete Book", parameters);
+        var result = await dialog.Result;
+        if (result is null || result.Canceled)
+        {
+            return;
+        }
+
+        try
+        {
+            await BookService.DeleteAsync(book.Id);
+            Snackbar.Add($"Deleted '{book.Title}'.", Severity.Success);
+            await LoadBooksAsync();
+        }
+        catch (DomainException ex)
+        {
+            Snackbar.Add(ex.Message, Severity.Error);
+        }
+    }
+}

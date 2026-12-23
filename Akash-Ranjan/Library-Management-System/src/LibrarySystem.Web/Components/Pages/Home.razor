@@ -1,0 +1,205 @@
+@page "/"
+@inject IDashboardService DashboardService
+@inject NavigationManager Navigation
+
+<PageTitle>Dashboard — LibrarySystem</PageTitle>
+
+<div class="d-flex flex-wrap justify-space-between align-center mb-6 gap-2">
+    <div>
+        <MudText Typo="Typo.h4" Class="font-weight-bold">Library Dashboard</MudText>
+        <MudText Typo="Typo.body2" Color="Color.Secondary">
+            Live overview of catalogue inventory, active loans, overdue alerts, and unpaid fines.
+        </MudText>
+    </div>
+    <div class="d-flex gap-2">
+        <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Search" Href="/books">
+            Browse Catalogue
+        </MudButton>
+        <AuthorizeView Roles="@Roles.Staff">
+            <Authorized>
+                <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.AddCircle" Href="/loans/borrow">
+                    Borrow Book
+                </MudButton>
+            </Authorized>
+        </AuthorizeView>
+    </div>
+</div>
+
+@if (_loading)
+{
+    <MudProgressLinear Color="Color.Primary" Indeterminate="true" Class="my-6" />
+}
+else if (_summary is not null)
+{
+    <MudGrid Spacing="3" Class="mb-6">
+        <MudItem xs="12" sm="6" md="3">
+            <MudPaper Elevation="2" Class="pa-5 rounded-lg">
+                <div class="d-flex justify-space-between align-center">
+                    <div>
+                        <MudText Typo="Typo.overline" Color="Color.Secondary">Total Books</MudText>
+                        <MudText Typo="Typo.h4" Class="font-weight-bold">@_summary.TotalBooks</MudText>
+                        <MudText Typo="Typo.caption" Color="Color.Secondary">
+                            @_summary.AvailableCopies / @_summary.TotalCopies copies available
+                        </MudText>
+                    </div>
+                    <MudAvatar Color="Color.Primary" Variant="Variant.Filled" Size="Size.Large">
+                        <MudIcon Icon="@Icons.Material.Filled.MenuBook" />
+                    </MudAvatar>
+                </div>
+            </MudPaper>
+        </MudItem>
+
+        <MudItem xs="12" sm="6" md="3">
+            <MudPaper Elevation="2" Class="pa-5 rounded-lg">
+                <div class="d-flex justify-space-between align-center">
+                    <div>
+                        <MudText Typo="Typo.overline" Color="Color.Secondary">Active Loans</MudText>
+                        <MudText Typo="Typo.h4" Class="font-weight-bold">@_summary.ActiveLoans</MudText>
+                        <MudText Typo="Typo.caption" Color="Color.Secondary">
+                            @_summary.TotalMembers registered members
+                        </MudText>
+                    </div>
+                    <MudAvatar Color="Color.Info" Variant="Variant.Filled" Size="Size.Large">
+                        <MudIcon Icon="@Icons.Material.Filled.SwapHoriz" />
+                    </MudAvatar>
+                </div>
+            </MudPaper>
+        </MudItem>
+
+        <MudItem xs="12" sm="6" md="3">
+            <MudPaper Elevation="2" Class="pa-5 rounded-lg">
+                <div class="d-flex justify-space-between align-center">
+                    <div>
+                        <MudText Typo="Typo.overline" Color="Color.Secondary">Overdue Loans</MudText>
+                        <MudText Typo="Typo.h4" Color="@(_summary.OverdueLoans > 0 ? Color.Error : Color.Success)" Class="font-weight-bold">
+                            @_summary.OverdueLoans
+                        </MudText>
+                        <MudText Typo="Typo.caption" Color="Color.Secondary">
+                            Loan period: @_summary.CurrentLoanPeriodDays days
+                        </MudText>
+                    </div>
+                    <MudAvatar Color="@(_summary.OverdueLoans > 0 ? Color.Error : Color.Success)" Variant="Variant.Filled" Size="Size.Large">
+                        <MudIcon Icon="@Icons.Material.Filled.WarningAmber" />
+                    </MudAvatar>
+                </div>
+            </MudPaper>
+        </MudItem>
+
+        <MudItem xs="12" sm="6" md="3">
+            <MudPaper Elevation="2" Class="pa-5 rounded-lg">
+                <div class="d-flex justify-space-between align-center">
+                    <div>
+                        <MudText Typo="Typo.overline" Color="Color.Secondary">Unpaid Fines</MudText>
+                        <MudText Typo="Typo.h4" Color="@(_summary.TotalUnpaidFines > 0 ? Color.Warning : Color.Success)" Class="font-weight-bold">
+                            @_summary.TotalUnpaidFines.ToString("C2")
+                        </MudText>
+                        <MudText Typo="Typo.caption" Color="Color.Secondary">
+                            @_summary.UnpaidFineCount unpaid · @_summary.CurrentFinePerDay.ToString("C2")/day
+                        </MudText>
+                    </div>
+                    <MudAvatar Color="Color.Warning" Variant="Variant.Filled" Size="Size.Large">
+                        <MudIcon Icon="@Icons.Material.Filled.Payments" />
+                    </MudAvatar>
+                </div>
+            </MudPaper>
+        </MudItem>
+    </MudGrid>
+
+    <MudGrid Spacing="3">
+        <MudItem xs="12" md="8">
+            <MudPaper Elevation="2" Class="pa-5 rounded-lg">
+                <div class="d-flex justify-space-between align-center mb-3">
+                    <MudText Typo="Typo.h6" Class="font-weight-bold">Overdue Alerts</MudText>
+                    <AuthorizeView Roles="@Roles.Staff">
+                        <Authorized>
+                            <MudButton Variant="Variant.Text" Color="Color.Error" Href="/loans">View All Loans</MudButton>
+                        </Authorized>
+                    </AuthorizeView>
+                </div>
+
+                @if (_summary.RecentOverdueLoans.Count == 0)
+                {
+                    <MudAlert Severity="Severity.Success" Variant="Variant.Outlined">
+                        No overdue loans right now. Everything is on schedule!
+                    </MudAlert>
+                }
+                else
+                {
+                    <MudTable Items="_summary.RecentOverdueLoans" Dense="true" Hover="true" Elevation="0">
+                        <HeaderContent>
+                            <MudTh>Book</MudTh>
+                            <MudTh>Member</MudTh>
+                            <MudTh>Due Date</MudTh>
+                            <MudTh>Overdue</MudTh>
+                            <MudTh>Est. Fine</MudTh>
+                        </HeaderContent>
+                        <RowTemplate>
+                            <MudTd DataLabel="Book">@context.BookTitle</MudTd>
+                            <MudTd DataLabel="Member">@context.MemberName (@context.MemberCode)</MudTd>
+                            <MudTd DataLabel="Due Date">@context.DueDate.ToString("yyyy-MM-dd")</MudTd>
+                            <MudTd DataLabel="Overdue">
+                                <MudChip T="string" Color="Color.Error" Size="Size.Small">@context.DaysOverdue day(s)</MudChip>
+                            </MudTd>
+                            <MudTd DataLabel="Est. Fine">@context.EstimatedFine.ToString("C2")</MudTd>
+                        </RowTemplate>
+                    </MudTable>
+                }
+            </MudPaper>
+        </MudItem>
+
+        <MudItem xs="12" md="4">
+            <MudPaper Elevation="2" Class="pa-5 rounded-lg">
+                <MudText Typo="Typo.h6" Class="font-weight-bold mb-3">Quick Actions</MudText>
+                <MudStack Spacing="2">
+                    <MudButton FullWidth="true" Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Filled.MenuBook" Href="/books">
+                        Explore Catalogue
+                    </MudButton>
+                    <AuthorizeView>
+                        <Authorized>
+                            <MudButton FullWidth="true" Variant="Variant.Outlined" Color="Color.Secondary" StartIcon="@Icons.Material.Filled.Bookmark" Href="/my-loans">
+                                View My Loans
+                            </MudButton>
+                        </Authorized>
+                    </AuthorizeView>
+                    <AuthorizeView Roles="@Roles.Staff">
+                        <Authorized>
+                            <MudButton FullWidth="true" Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.LibraryAdd" Href="/books/create">
+                                Add New Book
+                            </MudButton>
+                            <MudButton FullWidth="true" Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Filled.People" Href="/members">
+                                Manage Members
+                            </MudButton>
+                            <MudButton FullWidth="true" Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Filled.Payments" Href="/fines">
+                                Collect Fines
+                            </MudButton>
+                        </Authorized>
+                    </AuthorizeView>
+                    <AuthorizeView Roles="@Roles.Admin">
+                        <Authorized>
+                            <MudButton FullWidth="true" Variant="Variant.Outlined" Color="Color.Error" StartIcon="@Icons.Material.Filled.AdminPanelSettings" Href="/admin/users">
+                                Manage Users &amp; Roles
+                            </MudButton>
+                        </Authorized>
+                    </AuthorizeView>
+                </MudStack>
+            </MudPaper>
+        </MudItem>
+    </MudGrid>
+}
+
+@code {
+    private DashboardSummaryDto? _summary;
+    private bool _loading = true;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _summary = await DashboardService.GetSummaryAsync();
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+}

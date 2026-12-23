@@ -1,0 +1,219 @@
+@page "/books/{Id:int}"
+@inject IBookService BookService
+@inject ILoanService LoanService
+@inject IMemberService MemberService
+@inject AuthenticationStateProvider AuthStateProvider
+@inject ISnackbar Snackbar
+@inject NavigationManager Navigation
+
+<PageTitle>Book Details — LibrarySystem</PageTitle>
+
+@if (_loading)
+{
+    <MudProgressLinear Color="Color.Primary" Indeterminate="true" />
+}
+else if (_book is null)
+{
+    <MudAlert Severity="Severity.Error">Book not found.</MudAlert>
+}
+else
+{
+    <div class="d-flex flex-wrap justify-space-between align-center mb-4 gap-2">
+        <div>
+            <MudButton Variant="Variant.Text" StartIcon="@Icons.Material.Filled.ArrowBack" Href="/books" Class="mb-1">
+                Back to Catalogue
+            </MudButton>
+            <MudText Typo="Typo.h4" Class="font-weight-bold">@_book.Title</MudText>
+            <MudText Typo="Typo.subtitle1" Color="Color.Secondary">by @_book.AuthorName</MudText>
+        </div>
+
+        <div class="d-flex gap-2">
+            <AuthorizeView Roles="@Roles.Member">
+                <Authorized>
+                    @if (_book.IsAvailable)
+                    {
+                        <MudButton Variant="Variant.Filled" Color="Color.Secondary" StartIcon="@Icons.Material.Filled.BookmarkAdd"
+                                   OnClick="BorrowBookAsync">
+                            Borrow This Book
+                        </MudButton>
+                    }
+                </Authorized>
+            </AuthorizeView>
+            <AuthorizeView Roles="@Roles.Staff">
+                <Authorized>
+                    <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Edit"
+                               Href="@($"/books/edit/{_book.Id}")">
+                        Edit Book
+                    </MudButton>
+                    @if (_book.IsAvailable)
+                    {
+                        <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.AddCircle"
+                                   Href="@($"/loans/borrow?bookId={_book.Id}")">
+                            Issue Loan
+                        </MudButton>
+                    }
+                </Authorized>
+            </AuthorizeView>
+        </div>
+    </div>
+
+    <MudGrid Spacing="3">
+        <MudItem xs="12" md="5">
+            <MudPaper Elevation="2" Class="pa-5 rounded-lg">
+                <MudText Typo="Typo.h6" Class="font-weight-bold mb-3">Book Metadata</MudText>
+                <MudStack Spacing="2">
+                    <div>
+                        <MudChip T="string" Color="@(_book.IsAvailable ? Color.Success : Color.Error)" Size="Size.Medium">
+                            @(_book.IsAvailable ? $"{_book.AvailableCopies} of {_book.TotalCopies} Available" : "Currently Unavailable")
+                        </MudChip>
+                    </div>
+                    <MudDivider />
+                    <MudText><strong>ISBN:</strong> @_book.ISBN</MudText>
+                    <MudText><strong>Author:</strong> @_book.AuthorName</MudText>
+                    <MudText><strong>Publisher:</strong> @_book.PublisherName</MudText>
+                    <MudText><strong>Genre:</strong> @_book.GenreName</MudText>
+                    <MudText><strong>Published Year:</strong> @_book.PublishedYear</MudText>
+                    <MudText><strong>Language:</strong> @(_book.Language ?? "—")</MudText>
+                    <MudText><strong>Active Loans:</strong> @_book.ActiveLoanCount</MudText>
+                    @if (!string.IsNullOrWhiteSpace(_book.Description))
+                    {
+                        <MudDivider />
+                        <MudText Typo="Typo.body2" Color="Color.Secondary">@_book.Description</MudText>
+                    }
+                </MudStack>
+            </MudPaper>
+        </MudItem>
+
+        <MudItem xs="12" md="7">
+            <MudPaper Elevation="2" Class="pa-5 rounded-lg">
+                <MudText Typo="Typo.h6" Class="font-weight-bold mb-3">Loan History</MudText>
+                @if (_book.LoanHistory.Count == 0)
+                {
+                    <MudAlert Severity="Severity.Info" Variant="Variant.Outlined">
+                        This book has no recorded loans yet.
+                    </MudAlert>
+                }
+                else
+                {
+                    <MudTable Items="_book.LoanHistory" Dense="true" Hover="true" Elevation="0"
+                              RowClassFunc="GetRowClass">
+                        <HeaderContent>
+                            <MudTh>Member</MudTh>
+                            <MudTh>Loaned</MudTh>
+                            <MudTh>Due</MudTh>
+                            <MudTh>Status</MudTh>
+                            <MudTh>Fine</MudTh>
+                            <MudTh></MudTh>
+                        </HeaderContent>
+                        <RowTemplate>
+                            <MudTd DataLabel="Member">@context.MemberName</MudTd>
+                            <MudTd DataLabel="Loaned">@context.LoanDate.ToString("yyyy-MM-dd")</MudTd>
+                            <MudTd DataLabel="Due">@context.DueDate.ToString("yyyy-MM-dd")</MudTd>
+                            <MudTd DataLabel="Status">
+                                <MudChip T="string" Size="Size.Small" Color="@GetStatusColor(context.Status)">
+                                    @context.Status
+                                </MudChip>
+                            </MudTd>
+                            <MudTd DataLabel="Fine">
+                                @(context.FineAmount > 0 ? context.FineAmount.ToString("C2") : (context.IsOverdue ? $"Est. {context.EstimatedFine:C2}" : "—"))
+                            </MudTd>
+                            <MudTd>
+                                <AuthorizeView Roles="@Roles.Staff" Context="staffCtx">
+                                    <Authorized>
+                                        @if (context.ReturnDate is null)
+                                        {
+                                            <MudButton Size="Size.Small" Variant="Variant.Filled" Color="Color.Success"
+                                                       OnClick="@(() => ReturnLoanAsync(context.Id))">
+                                                Return
+                                            </MudButton>
+                                        }
+                                    </Authorized>
+                                </AuthorizeView>
+                            </MudTd>
+                        </RowTemplate>
+                    </MudTable>
+                }
+            </MudPaper>
+        </MudItem>
+    </MudGrid>
+}
+
+@code {
+    [Parameter] public int Id { get; set; }
+
+    private BookDetailDto? _book;
+    private bool _loading = true;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        _loading = true;
+        try
+        {
+            _book = await BookService.GetByIdAsync(Id);
+        }
+        catch (EntityNotFoundException)
+        {
+            _book = null;
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+
+    private async Task BorrowBookAsync()
+    {
+        if (_book is null) return;
+        try
+        {
+            var auth = await AuthStateProvider.GetAuthenticationStateAsync();
+            var userId = auth.User.FindFirstValue(ClaimTypes.NameIdentifier);
+            var member = userId is null ? null : await MemberService.GetByUserIdAsync(userId);
+            if (member is null)
+            {
+                Snackbar.Add("Your account is not linked to a member profile.", Severity.Warning);
+                return;
+            }
+
+            await LoanService.BorrowAsync(new BorrowBookDto { BookId = _book.Id, MemberId = member.Id });
+            Snackbar.Add("Book borrowed successfully!", Severity.Success);
+            await LoadAsync();
+        }
+        catch (DomainException ex)
+        {
+            Snackbar.Add(ex.Message, Severity.Error);
+        }
+    }
+
+    private async Task ReturnLoanAsync(int loanId)
+    {
+        try
+        {
+            var returned = await LoanService.ReturnAsync(loanId);
+            var message = returned.FineAmount > 0
+                ? $"Book returned. Late fine recorded: {returned.FineAmount:C2}."
+                : "Book returned on time!";
+            Snackbar.Add(message, returned.FineAmount > 0 ? Severity.Warning : Severity.Success);
+            await LoadAsync();
+        }
+        catch (DomainException ex)
+        {
+            Snackbar.Add(ex.Message, Severity.Error);
+        }
+    }
+
+    private static Color GetStatusColor(LoanStatus status) => status switch
+    {
+        LoanStatus.Returned => Color.Success,
+        LoanStatus.Overdue => Color.Error,
+        _ => Color.Info
+    };
+
+    private static string GetRowClass(LoanDto loan, int index) =>
+        loan.IsOverdue ? "overdue-row" : string.Empty;
+}

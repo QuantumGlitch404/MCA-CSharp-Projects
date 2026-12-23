@@ -1,0 +1,128 @@
+@page "/admin/users"
+@attribute [Authorize(Roles = Roles.Admin)]
+@using LibrarySystem.Infrastructure.Identity
+@using Microsoft.AspNetCore.Identity
+@using Microsoft.EntityFrameworkCore
+@inject UserManager<ApplicationUser> UserManager
+@inject ISnackbar Snackbar
+
+<PageTitle>User Management — LibrarySystem</PageTitle>
+
+<div class="mb-4">
+    <MudText Typo="Typo.h4" Class="font-weight-bold">User Management</MudText>
+    <MudText Typo="Typo.body2" Color="Color.Secondary">Admin-only view to inspect Identity accounts and assign roles.</MudText>
+</div>
+
+<MudPaper Elevation="2" Class="rounded-lg overflow-hidden">
+    <MudTable Items="_users" Hover="true" Striped="true" Loading="_loading" Elevation="0">
+        <HeaderContent>
+            <MudTh>Full Name</MudTh>
+            <MudTh>Email</MudTh>
+            <MudTh>Member ID</MudTh>
+            <MudTh>Current Roles</MudTh>
+            <MudTh Style="text-align:right">Assign Role</MudTh>
+        </HeaderContent>
+        <RowTemplate>
+            <MudTd DataLabel="Full Name">@context.FullName</MudTd>
+            <MudTd DataLabel="Email">@context.Email</MudTd>
+            <MudTd DataLabel="Member ID">@(context.MemberId?.ToString() ?? "—")</MudTd>
+            <MudTd DataLabel="Current Roles">
+                @foreach (var role in context.Roles)
+                {
+                    <MudChip T="string" Size="Size.Small" Color="@GetRoleColor(role)" Class="mr-1">@role</MudChip>
+                }
+            </MudTd>
+            <MudTd DataLabel="Assign Role" Style="text-align:right">
+                <div class="d-flex justify-end gap-1">
+                    @foreach (var role in _availableRoles)
+                    {
+                        var hasRole = context.Roles.Contains(role);
+                        <MudButton Size="Size.Small"
+                                   Variant="@(hasRole ? Variant.Filled : Variant.Outlined)"
+                                   Color="@GetRoleColor(role)"
+                                   OnClick="@(() => ToggleRoleAsync(context, role))">
+                            @(hasRole ? $"− {role}" : $"+ {role}")
+                        </MudButton>
+                    }
+                </div>
+            </MudTd>
+        </RowTemplate>
+    </MudTable>
+</MudPaper>
+
+@code {
+    private readonly string[] _availableRoles = { Roles.Admin, Roles.Librarian, Roles.Member };
+    private List<UserSummaryDto> _users = new();
+    private bool _loading = true;
+
+    protected override async Task OnInitializedAsync() => await LoadUsersAsync();
+
+    private async Task LoadUsersAsync()
+    {
+        _loading = true;
+        try
+        {
+            var identityUsers = await UserManager.Users.OrderBy(u => u.Email).ToListAsync();
+            var list = new List<UserSummaryDto>();
+            foreach (var u in identityUsers)
+            {
+                var roles = await UserManager.GetRolesAsync(u);
+                list.Add(new UserSummaryDto
+                {
+                    Id = u.Id,
+                    Email = u.Email ?? string.Empty,
+                    FullName = u.FullName,
+                    MemberId = u.MemberId,
+                    IsAdmin = u.IsAdmin,
+                    Roles = roles
+                });
+            }
+            _users = list;
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+
+    private async Task ToggleRoleAsync(UserSummaryDto dto, string role)
+    {
+        var user = await UserManager.FindByIdAsync(dto.Id);
+        if (user is null) return;
+
+        if (dto.Roles.Contains(role))
+        {
+            if (dto.Roles.Count <= 1)
+            {
+                Snackbar.Add("A user must keep at least one role.", Severity.Warning);
+                return;
+            }
+            await UserManager.RemoveFromRoleAsync(user, role);
+            if (role == Roles.Admin)
+            {
+                user.IsAdmin = false;
+                await UserManager.UpdateAsync(user);
+            }
+            Snackbar.Add($"Removed '{role}' from {user.Email}.", Severity.Info);
+        }
+        else
+        {
+            await UserManager.AddToRoleAsync(user, role);
+            if (role == Roles.Admin)
+            {
+                user.IsAdmin = true;
+                await UserManager.UpdateAsync(user);
+            }
+            Snackbar.Add($"Assigned '{role}' to {user.Email}.", Severity.Success);
+        }
+
+        await LoadUsersAsync();
+    }
+
+    private static Color GetRoleColor(string role) => role switch
+    {
+        Roles.Admin => Color.Error,
+        Roles.Librarian => Color.Info,
+        _ => Color.Success
+    };
+}

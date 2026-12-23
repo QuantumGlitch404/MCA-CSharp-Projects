@@ -1,0 +1,113 @@
+@page "/loans/borrow"
+@attribute [Authorize(Roles = Roles.Staff)]
+@inject IBookService BookService
+@inject IMemberService MemberService
+@inject ILoanService LoanService
+@inject ISettingsService SettingsService
+@inject ISnackbar Snackbar
+@inject NavigationManager Navigation
+
+<PageTitle>Borrow Book — LibrarySystem</PageTitle>
+
+<MudButton Variant="Variant.Text" StartIcon="@Icons.Material.Filled.ArrowBack" Href="/loans" Class="mb-2">
+    Back to Loans
+</MudButton>
+
+<MudText Typo="Typo.h4" Class="font-weight-bold mb-4">Borrow a Book</MudText>
+
+<MudPaper Elevation="2" Class="pa-6 rounded-lg" Style="max-width: 680px;">
+    @if (_loading)
+    {
+        <MudProgressLinear Color="Color.Primary" Indeterminate="true" />
+    }
+    else
+    {
+        <MudStack Spacing="3">
+            <MudSelect T="int" Label="Select Active Member" @bind-Value="_memberId" Required="true" Variant="Variant.Outlined">
+                @foreach (var member in _activeMembers)
+                {
+                    <MudSelectItem T="int" Value="@member.Id">@member.FullName (@member.MemberCode) — @member.Email</MudSelectItem>
+                }
+            </MudSelect>
+
+            <MudSelect T="int" Label="Select Available Book" @bind-Value="_bookId" Required="true" Variant="Variant.Outlined">
+                @foreach (var book in _availableBooks)
+                {
+                    <MudSelectItem T="int" Value="@book.Id">@book.Title by @book.AuthorName (@book.AvailableCopies left)</MudSelectItem>
+                }
+            </MudSelect>
+
+            <MudNumericField T="int" Label="Loan Period (Days)" @bind-Value="_loanPeriodDays" Min="1" Max="90" Variant="Variant.Outlined" />
+
+            <MudAlert Severity="Severity.Info" Variant="Variant.Outlined">
+                <strong>Loan Date:</strong> @DateTime.UtcNow.ToString("yyyy-MM-dd") &nbsp;|&nbsp;
+                <strong>Calculated Due Date:</strong> @DateTime.UtcNow.AddDays(_loanPeriodDays).ToString("yyyy-MM-dd")
+            </MudAlert>
+
+            <div class="d-flex justify-end gap-2">
+                <MudButton Variant="Variant.Outlined" Href="/loans">Cancel</MudButton>
+                <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="SubmitBorrowAsync"
+                           Disabled="@(_submitting || _activeMembers.Count == 0 || _availableBooks.Count == 0)">
+                    @(_submitting ? "Issuing Loan..." : "Confirm Borrow")
+                </MudButton>
+            </div>
+        </MudStack>
+    }
+</MudPaper>
+
+@code {
+    [SupplyParameterFromQuery] public int? BookId { get; set; }
+
+    private IReadOnlyList<MemberDto> _activeMembers = Array.Empty<MemberDto>();
+    private IReadOnlyList<BookDto> _availableBooks = Array.Empty<BookDto>();
+    private int _memberId;
+    private int _bookId;
+    private int _loanPeriodDays = 14;
+    private bool _loading = true;
+    private bool _submitting;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            var settings = await SettingsService.GetCurrentSettingsAsync();
+            _loanPeriodDays = settings.LoanPeriodDays;
+
+            _activeMembers = await MemberService.SearchAsync(status: MemberStatus.Active);
+            _availableBooks = await BookService.SearchAsync(onlyAvailable: true);
+
+            _memberId = _activeMembers.FirstOrDefault()?.Id ?? 0;
+            _bookId = BookId.HasValue && _availableBooks.Any(b => b.Id == BookId.Value)
+                ? BookId.Value
+                : _availableBooks.FirstOrDefault()?.Id ?? 0;
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+
+    private async Task SubmitBorrowAsync()
+    {
+        _submitting = true;
+        try
+        {
+            var loan = await LoanService.BorrowAsync(new BorrowBookDto
+            {
+                BookId = _bookId,
+                MemberId = _memberId,
+                LoanPeriodDays = _loanPeriodDays
+            });
+            Snackbar.Add($"Issued '{loan.BookTitle}' to {loan.MemberName}. Due {loan.DueDate:yyyy-MM-dd}.", Severity.Success);
+            Navigation.NavigateTo("/loans");
+        }
+        catch (DomainException ex)
+        {
+            Snackbar.Add(ex.Message, Severity.Error);
+        }
+        finally
+        {
+            _submitting = false;
+        }
+    }
+}

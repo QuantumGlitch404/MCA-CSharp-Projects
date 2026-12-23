@@ -1,0 +1,156 @@
+@page "/profile"
+@attribute [Authorize]
+@using LibrarySystem.Infrastructure.Identity
+@using Microsoft.AspNetCore.Identity
+@inject UserManager<ApplicationUser> UserManager
+@inject IMemberService MemberService
+@inject AuthenticationStateProvider AuthStateProvider
+@inject ISnackbar Snackbar
+
+<PageTitle>My Profile — LibrarySystem</PageTitle>
+
+<MudText Typo="Typo.h4" Class="font-weight-bold mb-4">My Profile</MudText>
+
+@if (_loading)
+{
+    <MudProgressLinear Color="Color.Primary" Indeterminate="true" />
+}
+else if (_user is not null)
+{
+    <MudGrid Spacing="3">
+        <MudItem xs="12" md="7">
+            <MudPaper Elevation="2" Class="pa-6 rounded-lg">
+                <MudText Typo="Typo.h6" Class="font-weight-bold mb-3">Personal Information</MudText>
+                <MudStack Spacing="3">
+                    <MudTextField T="string" Label="Email (read-only)" Value="@_user.Email" ReadOnly="true" Variant="Variant.Outlined" />
+                    <MudTextField T="string" Label="Full Name" @bind-Value="_fullName" Variant="Variant.Outlined" />
+                    <MudTextField T="string" Label="Phone" @bind-Value="_phone" Variant="Variant.Outlined" />
+                    <MudTextField T="string" Label="Address" @bind-Value="_address" Lines="2" Variant="Variant.Outlined" />
+                    <div class="d-flex justify-end">
+                        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="SaveProfileAsync" Disabled="_saving">
+                            Save Changes
+                        </MudButton>
+                    </div>
+                </MudStack>
+            </MudPaper>
+        </MudItem>
+
+        <MudItem xs="12" md="5">
+            <MudPaper Elevation="2" Class="pa-6 rounded-lg">
+                <MudText Typo="Typo.h6" Class="font-weight-bold mb-3">Change Password</MudText>
+                <MudStack Spacing="3">
+                    <MudTextField T="string" Label="Current Password" @bind-Value="_currentPassword" InputType="InputType.Password" Variant="Variant.Outlined" />
+                    <MudTextField T="string" Label="New Password" @bind-Value="_newPassword" InputType="InputType.Password" Variant="Variant.Outlined" />
+                    <MudTextField T="string" Label="Confirm New Password" @bind-Value="_confirmPassword" InputType="InputType.Password" Variant="Variant.Outlined" />
+                    <div class="d-flex justify-end">
+                        <MudButton Variant="Variant.Filled" Color="Color.Secondary" OnClick="ChangePasswordAsync" Disabled="_saving">
+                            Update Password
+                        </MudButton>
+                    </div>
+                </MudStack>
+            </MudPaper>
+        </MudItem>
+    </MudGrid>
+}
+
+@code {
+    private ApplicationUser? _user;
+    private MemberDto? _member;
+    private string _fullName = string.Empty;
+    private string? _phone;
+    private string? _address;
+    private string _currentPassword = string.Empty;
+    private string _newPassword = string.Empty;
+    private string _confirmPassword = string.Empty;
+    private bool _loading = true;
+    private bool _saving;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            var auth = await AuthStateProvider.GetAuthenticationStateAsync();
+            var userId = auth.User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (!string.IsNullOrEmpty(userId))
+            {
+                _user = await UserManager.FindByIdAsync(userId);
+                if (_user is not null)
+                {
+                    _fullName = _user.FullName;
+                    _member = await MemberService.GetByUserIdAsync(_user.Id);
+                    _phone = _member?.Phone ?? _user.PhoneNumber;
+                    _address = _member?.Address;
+                }
+            }
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+
+    private async Task SaveProfileAsync()
+    {
+        if (_user is null) return;
+        _saving = true;
+        try
+        {
+            _user.FullName = _fullName.Trim();
+            _user.PhoneNumber = _phone?.Trim();
+            await UserManager.UpdateAsync(_user);
+
+            if (_member is not null)
+            {
+                var parts = _fullName.Trim().Split(' ', 2, StringSplitOptions.RemoveEmptyEntries);
+                await MemberService.UpdateAsync(_member.Id, new UpdateMemberDto
+                {
+                    FirstName = parts.Length > 0 ? parts[0] : _member.FirstName,
+                    LastName = parts.Length > 1 ? parts[1] : _member.LastName,
+                    Email = _member.Email,
+                    Phone = _phone,
+                    Address = _address
+                });
+            }
+
+            Snackbar.Add("Profile updated successfully!", Severity.Success);
+        }
+        catch (DomainException ex)
+        {
+            Snackbar.Add(ex.Message, Severity.Error);
+        }
+        finally
+        {
+            _saving = false;
+        }
+    }
+
+    private async Task ChangePasswordAsync()
+    {
+        if (_user is null) return;
+        if (string.IsNullOrWhiteSpace(_newPassword) || _newPassword != _confirmPassword)
+        {
+            Snackbar.Add("New password and confirmation must match.", Severity.Warning);
+            return;
+        }
+
+        _saving = true;
+        try
+        {
+            var result = await UserManager.ChangePasswordAsync(_user, _currentPassword, _newPassword);
+            if (!result.Succeeded)
+            {
+                Snackbar.Add(string.Join(" ", result.Errors.Select(e => e.Description)), Severity.Error);
+                return;
+            }
+
+            _currentPassword = string.Empty;
+            _newPassword = string.Empty;
+            _confirmPassword = string.Empty;
+            Snackbar.Add("Password changed successfully!", Severity.Success);
+        }
+        finally
+        {
+            _saving = false;
+        }
+    }
+}
