@@ -33,13 +33,13 @@ else if (_summary is not null)
 {
     <MudGrid Spacing="3" Class="mb-6">
         <MudItem xs="12" sm="6" md="3">
-            <MudPaper Elevation="2" Class="pa-5 rounded-lg">
+            <MudPaper Elevation="2" Class="pa-5 rounded-lg" Style="height:100%">
                 <div class="d-flex justify-space-between align-center">
                     <div>
                         <MudText Typo="Typo.overline" Color="Color.Secondary">Total Books</MudText>
                         <MudText Typo="Typo.h4" Class="font-weight-bold">@_summary.TotalBooks</MudText>
-                        <MudText Typo="Typo.caption" Color="Color.Secondary">
-                            @_summary.AvailableCopies / @_summary.TotalCopies copies available
+                        <MudText Typo="Typo.caption" Color="Color.Secondary" Style="white-space:nowrap">
+                            @_summary.AvailableCopies / @_summary.TotalCopies available
                         </MudText>
                     </div>
                     <MudAvatar Color="Color.Primary" Variant="Variant.Filled" Size="Size.Large">
@@ -50,7 +50,7 @@ else if (_summary is not null)
         </MudItem>
 
         <MudItem xs="12" sm="6" md="3">
-            <MudPaper Elevation="2" Class="pa-5 rounded-lg">
+            <MudPaper Elevation="2" Class="pa-5 rounded-lg" Style="height:100%">
                 <div class="d-flex justify-space-between align-center">
                     <div>
                         <MudText Typo="Typo.overline" Color="Color.Secondary">Active Loans</MudText>
@@ -67,7 +67,7 @@ else if (_summary is not null)
         </MudItem>
 
         <MudItem xs="12" sm="6" md="3">
-            <MudPaper Elevation="2" Class="pa-5 rounded-lg">
+            <MudPaper Elevation="2" Class="pa-5 rounded-lg" Style="height:100%">
                 <div class="d-flex justify-space-between align-center">
                     <div>
                         <MudText Typo="Typo.overline" Color="Color.Secondary">Overdue Loans</MudText>
@@ -86,7 +86,7 @@ else if (_summary is not null)
         </MudItem>
 
         <MudItem xs="12" sm="6" md="3">
-            <MudPaper Elevation="2" Class="pa-5 rounded-lg">
+            <MudPaper Elevation="2" Class="pa-5 rounded-lg" Style="height:100%">
                 <div class="d-flex justify-space-between align-center">
                     <div>
                         <MudText Typo="Typo.overline" Color="Color.Secondary">Unpaid Fines</MudText>
@@ -129,18 +129,18 @@ else if (_summary is not null)
                         <HeaderContent>
                             <MudTh>Book</MudTh>
                             <MudTh>Member</MudTh>
-                            <MudTh>Due Date</MudTh>
-                            <MudTh>Overdue</MudTh>
-                            <MudTh>Est. Fine</MudTh>
+                            <MudTh Style="white-space:nowrap">Due Date</MudTh>
+                            <MudTh Style="white-space:nowrap">Overdue</MudTh>
+                            <MudTh Style="white-space:nowrap">Est. Fine</MudTh>
                         </HeaderContent>
                         <RowTemplate>
                             <MudTd DataLabel="Book">@context.BookTitle</MudTd>
                             <MudTd DataLabel="Member">@context.MemberName (@context.MemberCode)</MudTd>
-                            <MudTd DataLabel="Due Date">@context.DueDate.ToString("yyyy-MM-dd")</MudTd>
-                            <MudTd DataLabel="Overdue">
+                            <MudTd DataLabel="Due Date" Style="white-space:nowrap">@context.DueDate.ToString("yyyy-MM-dd")</MudTd>
+                            <MudTd DataLabel="Overdue" Style="white-space:nowrap">
                                 <MudChip T="string" Color="Color.Error" Size="Size.Small">@context.DaysOverdue day(s)</MudChip>
                             </MudTd>
-                            <MudTd DataLabel="Est. Fine">@context.EstimatedFine.ToString("C2")</MudTd>
+                            <MudTd DataLabel="Est. Fine" Style="white-space:nowrap">@context.EstimatedFine.ToString("C2")</MudTd>
                         </RowTemplate>
                     </MudTable>
                 }

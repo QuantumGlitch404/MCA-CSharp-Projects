@@ -45,8 +45,8 @@
                 }
             </MudSelect>
         </MudItem>
-        <MudItem xs="12" sm="4" md="2">
-            <MudCheckBox T="bool" Value="_onlyAvailable" ValueChanged="OnAvailabilityChanged" Label="Available only" Color="Color.Primary" />
+        <MudItem xs="12" sm="5" md="2" Class="d-flex align-center">
+            <MudCheckBox T="bool" Value="_onlyAvailable" ValueChanged="OnAvailabilityChanged" Label="Available only" Color="Color.Primary" Style="white-space:nowrap" />
         </MudItem>
         <MudItem xs="12" sm="4" md="2" Class="d-flex justify-end">
             <MudButton Variant="Variant.Outlined" Color="Color.Default" OnClick="ResetFiltersAsync" StartIcon="@Icons.Material.Filled.Refresh">
@@ -61,7 +61,7 @@
         <HeaderContent>
             <MudTh><MudTableSortLabel SortBy="new Func<BookDto, object>(x => x.Title)">Title</MudTableSortLabel></MudTh>
             <MudTh><MudTableSortLabel SortBy="new Func<BookDto, object>(x => x.AuthorName)">Author</MudTableSortLabel></MudTh>
-            <MudTh>ISBN</MudTh>
+            <MudTh Style="white-space:nowrap">ISBN</MudTh>
             <MudTh><MudTableSortLabel SortBy="new Func<BookDto, object>(x => x.GenreName)">Genre</MudTableSortLabel></MudTh>
             <MudTh><MudTableSortLabel SortBy="new Func<BookDto, object>(x => x.PublishedYear)">Year</MudTableSortLabel></MudTh>
             <MudTh><MudTableSortLabel SortBy="new Func<BookDto, object>(x => x.AvailableCopies)">Availability</MudTableSortLabel></MudTh>
@@ -74,10 +74,10 @@
                 </MudLink>
             </MudTd>
             <MudTd DataLabel="Author">@context.AuthorName</MudTd>
-            <MudTd DataLabel="ISBN">@context.ISBN</MudTd>
+            <MudTd DataLabel="ISBN" Style="white-space:nowrap">@context.ISBN</MudTd>
             <MudTd DataLabel="Genre">@context.GenreName</MudTd>
             <MudTd DataLabel="Year">@context.PublishedYear</MudTd>
-            <MudTd DataLabel="Availability">
+            <MudTd DataLabel="Availability" Style="white-space:nowrap">
                 @if (context.IsAvailable)
                 {
                     <MudChip T="string" Color="Color.Success" Size="Size.Small">

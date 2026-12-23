@@ -21,10 +21,11 @@ A full-stack, production-ready **Library Management System** built with **Clean 
   - Late return fine calculation (`FinePerDay`, default: `5.00`/day) with 1:1 `Fine` ledger records.
   - Real-time overdue detection & visual row highlighting in UI and `GET /api/loans/overdue`.
   - Book deletion guard (books with loan history cannot be deleted) & copy-reduction guard.
-- **Modern MudBlazor UI:** Responsive side drawer, AppBar, dashboard KPI cards, dialogs, snackbars, and **persisted Dark/Light mode toggle** (`localStorage`).
+- **Modern MudBlazor UI:** Responsive side drawer, AppBar, equal-height dashboard KPI cards, dialogs, snackbars, theme-aware Login/Register tabs, and **persisted Dark/Light mode toggle** (`localStorage`).
+- **One-Click Windows Setup:** Includes `start-library.bat`, which automatically checks/installs the .NET 8 SDK (no admin required), restores packages, builds, picks a free port, waits for readiness, and opens the browser.
 - **Provider-Portable Database:** Switch seamlessly between **SQLite** (local dev default), **PostgreSQL**, and **SQL Server** via `DatabaseProvider`.
 - **Observability:** Structured logging with **Serilog** (console + rolling file sink) and RFC 7807 ProblemDetails API error responses.
-- **Automated Testing:** 25+ unit, SQLite in-memory integration, and bUnit component tests.
+- **Automated Testing:** 26 unit, SQLite in-memory integration, and bUnit component tests (all passing).
 
 ---
 
@@ -56,6 +57,7 @@ LibraryManagementSystem/
 │   └── LibrarySystem.Tests/        # Unit (xUnit+Moq), Integration (SQLite :memory:), Component (bUnit)
 ├── Dockerfile                      # Multi-stage production build
 ├── docker-compose.yml              # Web App + PostgreSQL 16
+├── start-library.bat               # One-click Windows setup & launcher (auto-installs .NET 8)
 └── .env.example                    # Environment configuration template
 ```
 
@@ -94,7 +96,17 @@ Seeded automatically on first startup (override via environment variables in pro
 
 ## Quick Start
 
-### Option 1 — Run Locally (.NET 8 SDK + SQLite)
+### Option 1 — One-Click Launch on Windows (Recommended)
+
+Simply **double-click `start-library.bat`** from the project root folder!
+
+It automatically:
+1. Checks for **.NET 8 SDK** across standard paths (and installs it silently to `%USERPROFILE%\.dotnet` without needing admin privileges if missing).
+2. Verifies project files and restores NuGet packages on first run (skips restore on subsequent runs for faster startup).
+3. Builds `LibrarySystem.Web` in **Release** mode (with `UseStaticWebAssets()` enabled so MudBlazor CSS/JS always load in both Development and Production).
+4. Picks a free local port (`5000`, `5001`, `5050`, `5080`, `8085`, or `5095`), prints demo login accounts, waits until `/api/books` responds with HTTP `200`, and opens your browser automatically.
+
+### Option 2 — Run Locally via CLI (.NET 8 SDK + SQLite)
 
 ```bash
 git clone <your-repo-url>
@@ -104,11 +116,11 @@ dotnet build
 dotnet run --project src/LibrarySystem.Web
 ```
 
-- Web UI: `http://localhost:5000` (or the URL printed in console)
-- Swagger API Docs: `/swagger`
+- Web UI: `http://localhost:5000` (configured in `src/LibrarySystem.Web/Properties/launchSettings.json`)
+- Swagger API Docs: `http://localhost:5000/swagger`
 - Local SQLite database is created automatically at `src/LibrarySystem.Web/data/library.db` and seeded on first run.
 
-### Option 2 — Run with Docker Compose (App + PostgreSQL 16)
+### Option 3 — Run with Docker Compose (App + PostgreSQL 16)
 
 ```bash
 cp .env.example .env
@@ -170,10 +182,10 @@ All protected endpoints accept either a **JWT Bearer token** (`Authorization: Be
 dotnet test LibraryManagementSystem.sln --verbosity normal
 ```
 
-Includes:
-- **Unit tests** (`FineCalculatorTests`, `LoanServiceTests`, `BookServiceTests`, `ValidatorTests`)
-- **Integration tests** (SQLite in-memory repository CRUD, sequential member codes, overdue queries, full borrow → late return → fine → pay flow)
-- **Blazor component tests** (bUnit rendering of `BookList` and `LoanList` overdue row highlighting)
+**26/26 tests passing:**
+- **Unit tests (19):** `FineCalculatorTests`, `LoanServiceTests`, `BookServiceTests`, `ValidatorTests`
+- **Integration tests (4):** SQLite in-memory repository CRUD, sequential member codes, overdue queries, full borrow → late return → fine → pay flow
+- **Blazor component tests (3):** bUnit rendering of `BookList` and `LoanList` overdue row highlighting
 
 ---
 

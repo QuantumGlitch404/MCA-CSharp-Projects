@@ -12,7 +12,7 @@
     <AuthorizeView Roles="@Roles.Staff">
         <Authorized>
             <MudDivider Class="my-2" />
-            <MudText Typo="Typo.overline" Class="px-4 text-secondary">Operations</MudText>
+            <MudText Typo="Typo.overline" Class="px-4 mud-text-secondary">Operations</MudText>
             <MudNavLink Href="/loans" Match="NavLinkMatch.All" Icon="@Icons.Material.Filled.SwapHoriz">Loans</MudNavLink>
             <MudNavLink Href="/loans/borrow" Match="NavLinkMatch.Prefix" Icon="@Icons.Material.Filled.AddCircleOutline">Borrow Book</MudNavLink>
             <MudNavLink Href="/members" Match="NavLinkMatch.Prefix" Icon="@Icons.Material.Filled.People">Members</MudNavLink>
@@ -24,7 +24,7 @@
     <AuthorizeView Roles="@Roles.Admin">
         <Authorized>
             <MudDivider Class="my-2" />
-            <MudText Typo="Typo.overline" Class="px-4 text-secondary">Administration</MudText>
+            <MudText Typo="Typo.overline" Class="px-4 mud-text-secondary">Administration</MudText>
             <MudNavLink Href="/admin/users" Match="NavLinkMatch.Prefix" Icon="@Icons.Material.Filled.AdminPanelSettings">User Management</MudNavLink>
         </Authorized>
     </AuthorizeView>

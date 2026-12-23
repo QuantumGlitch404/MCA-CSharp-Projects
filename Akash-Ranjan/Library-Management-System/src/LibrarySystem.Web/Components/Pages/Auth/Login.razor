@@ -16,7 +16,7 @@
             <MudAlert Severity="Severity.Error" Class="mb-4">@Error</MudAlert>
         }
 
-        <MudTabs ActivePanelIndex="@(_isRegisterTab ? 1 : 0)" Rounded="true" ApplyEffectsToContainer="true" PanelClass="pt-4">
+        <MudTabs @bind-ActivePanelIndex="_activeTabIndex" Rounded="true" ApplyEffectsToContainer="true" PanelClass="pt-4">
             <MudTabPanel Text="Sign In">
                 <form method="post" action="/account/login">
                     <input type="hidden" name="returnUrl" value="@ReturnUrl" />
@@ -24,12 +24,12 @@
                         <div>
                             <label class="mud-input-label" style="display:block;font-size:0.85rem;margin-bottom:4px;">Email</label>
                             <input type="email" name="email" required placeholder="admin@library.local"
-                                   style="width:100%;padding:10px 12px;border:1px solid #cbd5e1;border-radius:6px;box-sizing:border-box;" />
+                                   style="width:100%;padding:10px 12px;border:1px solid var(--mud-palette-lines-inputs);border-radius:6px;box-sizing:border-box;background:var(--mud-palette-surface);color:var(--mud-palette-text-primary);" />
                         </div>
                         <div>
                             <label class="mud-input-label" style="display:block;font-size:0.85rem;margin-bottom:4px;">Password</label>
                             <input type="password" name="password" required placeholder="••••••••"
-                                   style="width:100%;padding:10px 12px;border:1px solid #cbd5e1;border-radius:6px;box-sizing:border-box;" />
+                                   style="width:100%;padding:10px 12px;border:1px solid var(--mud-palette-lines-inputs);border-radius:6px;box-sizing:border-box;background:var(--mud-palette-surface);color:var(--mud-palette-text-primary);" />
                         </div>
                         <label style="display:flex;align-items:center;gap:8px;font-size:0.9rem;">
                             <input type="checkbox" name="rememberMe" /> Remember me
@@ -56,27 +56,27 @@
                         <div>
                             <label style="display:block;font-size:0.85rem;margin-bottom:4px;">Full Name</label>
                             <input type="text" name="fullName" required placeholder="Jane Doe"
-                                   style="width:100%;padding:10px 12px;border:1px solid #cbd5e1;border-radius:6px;box-sizing:border-box;" />
+                                   style="width:100%;padding:10px 12px;border:1px solid var(--mud-palette-lines-inputs);border-radius:6px;box-sizing:border-box;background:var(--mud-palette-surface);color:var(--mud-palette-text-primary);" />
                         </div>
                         <div>
                             <label style="display:block;font-size:0.85rem;margin-bottom:4px;">Email</label>
                             <input type="email" name="email" required placeholder="jane@example.com"
-                                   style="width:100%;padding:10px 12px;border:1px solid #cbd5e1;border-radius:6px;box-sizing:border-box;" />
+                                   style="width:100%;padding:10px 12px;border:1px solid var(--mud-palette-lines-inputs);border-radius:6px;box-sizing:border-box;background:var(--mud-palette-surface);color:var(--mud-palette-text-primary);" />
                         </div>
                         <div>
                             <label style="display:block;font-size:0.85rem;margin-bottom:4px;">Password</label>
                             <input type="password" name="password" required minlength="6" placeholder="Min 6 chars (Upper, lower, digit)"
-                                   style="width:100%;padding:10px 12px;border:1px solid #cbd5e1;border-radius:6px;box-sizing:border-box;" />
+                                   style="width:100%;padding:10px 12px;border:1px solid var(--mud-palette-lines-inputs);border-radius:6px;box-sizing:border-box;background:var(--mud-palette-surface);color:var(--mud-palette-text-primary);" />
                         </div>
                         <div>
                             <label style="display:block;font-size:0.85rem;margin-bottom:4px;">Phone (optional)</label>
                             <input type="text" name="phone" placeholder="+91-..."
-                                   style="width:100%;padding:10px 12px;border:1px solid #cbd5e1;border-radius:6px;box-sizing:border-box;" />
+                                   style="width:100%;padding:10px 12px;border:1px solid var(--mud-palette-lines-inputs);border-radius:6px;box-sizing:border-box;background:var(--mud-palette-surface);color:var(--mud-palette-text-primary);" />
                         </div>
                         <div>
                             <label style="display:block;font-size:0.85rem;margin-bottom:4px;">Address (optional)</label>
                             <input type="text" name="address" placeholder="Street, City"
-                                   style="width:100%;padding:10px 12px;border:1px solid #cbd5e1;border-radius:6px;box-sizing:border-box;" />
+                                   style="width:100%;padding:10px 12px;border:1px solid var(--mud-palette-lines-inputs);border-radius:6px;box-sizing:border-box;background:var(--mud-palette-surface);color:var(--mud-palette-text-primary);" />
                         </div>
                         <button type="submit" class="mud-button-root mud-button mud-button-filled mud-button-filled-secondary mud-button-filled-size-medium mud-width-full"
                                 style="padding:10px;border:none;border-radius:6px;cursor:pointer;font-weight:600;">
@@ -94,5 +94,13 @@
     [SupplyParameterFromQuery] public string? Tab { get; set; }
     [SupplyParameterFromQuery] public string? ReturnUrl { get; set; }
 
-    private bool _isRegisterTab => string.Equals(Tab, "register", StringComparison.OrdinalIgnoreCase);
+    private int _activeTabIndex;
+
+    protected override void OnParametersSet()
+    {
+        if (string.Equals(Tab, "register", StringComparison.OrdinalIgnoreCase))
+        {
+            _activeTabIndex = 1;
+        }
+    }
 }
