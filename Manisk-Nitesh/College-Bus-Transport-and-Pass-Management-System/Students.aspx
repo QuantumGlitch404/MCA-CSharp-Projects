@@ -1,0 +1,18 @@
+<%@ Page Title="Student Registration" Language="C#" MasterPageFile="~/Site.master" AutoEventWireup="true" CodeFile="Students.aspx.cs" Inherits="Students" %>
+<asp:Content ID="Content1" ContentPlaceHolderID="MainContent" runat="server">
+<div class="page-lead"><div><div class="eyebrow">Module 04 / Students</div><h1>Student Registration</h1><p class="muted">Register students and maintain transport contact and academic details.</p></div></div>
+
+<div class="card"><div class="card-header"><h2>Student Profile</h2><span class="chip">Transport registration</span></div><asp:HiddenField ID="hidId" runat="server"/>
+<div class="form-grid"><div><label>Enrollment number</label><asp:TextBox ID="txtEnrollment" runat="server" CssClass="field" MaxLength="30"/></div>
+<div><label>Full name</label><asp:TextBox ID="txtName" runat="server" CssClass="field" MaxLength="100"/></div>
+<div><label>Course / department</label><asp:TextBox ID="txtCourse" runat="server" CssClass="field" MaxLength="80"/></div>
+<div><label>Semester (1-12)</label><asp:TextBox ID="txtSemester" runat="server" CssClass="field" TextMode="Number"/></div>
+<div><label>Contact phone</label><asp:TextBox ID="txtPhone" runat="server" CssClass="field" MaxLength="20"/></div>
+<div><label>Student status</label><asp:DropDownList ID="ddlActive" runat="server" CssClass="select"><asp:ListItem Value="1">Active</asp:ListItem><asp:ListItem Value="0">Inactive</asp:ListItem></asp:DropDownList></div></div>
+<asp:Label ID="lblMessage" runat="server" EnableViewState="false"/><div class="form-actions"><asp:Button ID="btnSave" runat="server" Text="Add Student" CssClass="btn btn-primary" OnClick="btnSave_Click"/><asp:Button ID="btnUpdate" runat="server" Text="Update Student" CssClass="btn" OnClick="btnUpdate_Click" /><asp:Button ID="btnClear" runat="server" Text="Clear Form" CssClass="btn" OnClick="btnClear_Click"/></div></div>
+<div class="card"><div class="card-header"><h2>Registered Students</h2></div><p class="page-note">Edit a student or delete a record. Deleting also removes the student's transport requests and bus passes, after confirmation.</p><div class="toolbar"><asp:TextBox ID="txtSearch" runat="server" CssClass="field" placeholder="Search name or enrollment"/><asp:Button ID="btnSearch" runat="server" Text="Search" CssClass="btn" OnClick="btnSearch_Click"/></div><div class="grid-wrap"><asp:GridView ID="gvStudents" runat="server" CssClass="data-grid" GridLines="None" AutoGenerateColumns="false" DataKeyNames="StudentId" OnSelectedIndexChanged="gvStudents_SelectedIndexChanged" OnRowCommand="gvStudents_RowCommand" EmptyDataText="No students found."><Columns><asp:TemplateField HeaderText="Actions"><ItemTemplate>
+    <asp:LinkButton ID="lnkEdit" runat="server" CommandName="Select" Text="Edit" CausesValidation="false" CssClass="grid-action-edit" />
+    <asp:LinkButton ID="lnkDelete" runat="server" CommandName="DeleteStudent" CommandArgument='<%# Eval("StudentId") %>' Text="Delete" CausesValidation="false" CssClass="grid-action-delete"
+        OnClientClick="return confirm('Permanently delete this student, their transport requests, and bus passes? This cannot be undone.');" />
+</ItemTemplate></asp:TemplateField><asp:BoundField DataField="EnrollmentNo" HeaderText="Enrollment"/><asp:BoundField DataField="FullName" HeaderText="Student"/><asp:BoundField DataField="Course" HeaderText="Course"/><asp:BoundField DataField="Semester" HeaderText="Sem"/><asp:BoundField DataField="Phone" HeaderText="Phone"/><asp:TemplateField HeaderText="Status"><ItemTemplate><span class='status-tag status-<%# Eval("Status").ToString().ToLowerInvariant() %>'><%#: Eval("Status") %></span></ItemTemplate></asp:TemplateField></Columns></asp:GridView></div></div>
+</asp:Content>

@@ -1,0 +1,3 @@
+<%@ Page Language="C#" AutoEventWireup="true" CodeFile="Error.aspx.cs" Inherits="ErrorPage" %>
+<!DOCTYPE html><html lang="en"><head runat="server"><title>Unable to load page</title><link rel="stylesheet" href="Content/site.css" /></head>
+<body class="login-body"><form id="form1" runat="server"><div class="login-card"><div class="brand-pill">CAMPUS TRANSIT</div><h1>Something went wrong</h1><p>Try again or ask the administrator to check the database connection.</p><a href="Login.aspx" class="btn btn-primary">Return to login</a></div></form></body></html>

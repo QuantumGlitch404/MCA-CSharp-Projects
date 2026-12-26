@@ -1,0 +1,14 @@
+<%@ Page Title="Dashboard" Language="C#" MasterPageFile="~/Site.master" AutoEventWireup="true" CodeFile="Dashboard.aspx.cs" Inherits="Dashboard" %>
+<asp:Content ID="Content1" ContentPlaceHolderID="MainContent" runat="server">
+<div class="page-lead"><div><div class="eyebrow">Dashboard</div><h1>Transport Overview</h1><p class="muted">Your college transport system at a glance.</p></div></div>
+
+<div class="hero-banner"><div><div class="eyebrow">Transport Operations</div><h2>Every Route. Every Rider. One Place.</h2><p>Manage fleet availability, student requests, and valid travel passes.</p></div><img class="hero-visual" src="Content/bus-illustration.svg" alt="" aria-hidden="true" /></div>
+<div class="kpi-grid"><div class="kpi"><span>Total Buses</span><strong><asp:Literal ID="litBuses" runat="server" /></strong><small>Registered vehicles</small></div>
+<div class="kpi"><span>Active Routes</span><strong><asp:Literal ID="litRoutes" runat="server" /></strong><small>Currently running</small></div>
+<div class="kpi"><span>Students</span><strong><asp:Literal ID="litStudents" runat="server" /></strong><small>Transport records</small></div>
+<div class="kpi"><span>Valid Passes</span><strong><asp:Literal ID="litPasses" runat="server" /></strong><small>Within date validity</small></div></div>
+<div class="quick-actions" aria-label="Quick actions"><a class="quick-action" href="Buses.aspx"><span class="action-arrow">→</span><strong>Manage Fleet</strong><span>Register buses and maintain capacity</span></a><a class="quick-action" href="Requests.aspx"><span class="action-arrow">→</span><strong>Review Requests</strong><span>Approve student transport applications</span></a><a class="quick-action" href="Passes.aspx"><span class="action-arrow">→</span><strong>Issue Bus Passes</strong><span>Create valid passes and record payments</span></a></div>
+<div class="card"><div class="card-header"><h2>Recent Transport Requests</h2><a class="btn" href="Requests.aspx">Manage Requests</a></div><div class="grid-wrap">
+<asp:GridView ID="gvRecent" runat="server" CssClass="data-grid" AutoGenerateColumns="false" GridLines="None" EmptyDataText="No transport requests yet."><Columns>
+<asp:BoundField DataField="FullName" HeaderText="Student"/><asp:BoundField DataField="RouteName" HeaderText="Route"/><asp:BoundField DataField="StopName" HeaderText="Stop"/><asp:TemplateField HeaderText="Status"><ItemTemplate><span class='status-tag status-<%# Eval("Status").ToString().ToLowerInvariant() %>'><%#: Eval("Status") %></span></ItemTemplate></asp:TemplateField><asp:BoundField DataField="RequestDate" HeaderText="Requested" DataFormatString="{0:dd MMM yyyy}"/></Columns></asp:GridView></div></div>
+</asp:Content>
